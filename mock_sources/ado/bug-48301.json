@@ -1,0 +1,18 @@
+{
+  "id": "48301",
+  "type": "Bug",
+  "title": "FX quote endpoint returns stale rate after v2 migration",
+  "state": "Active",
+  "area_path": "Payments\\FX",
+  "owner": "S. Idris",
+  "tags": ["FX", "Bug", "API"],
+  "description": "Since migrating callers to GET /v2/quote, a small number of clients still hardcode /v1/quote, which was deprecated 4 months ago and now returns a rate that is no longer refreshed on the usual schedule. Clients must move to /v2/quote, which also adds async callback mode instead of synchronous-only polling.",
+  "acceptance_criteria": [
+    "All internal callers of /v1/quote are migrated to /v2/quote.",
+    "/v1/quote returns a deprecation warning header until fully retired."
+  ],
+  "linked_feature": "4002",
+  "superseded_by": null,
+  "created": "2026-07-10",
+  "updated": "2026-07-24"
+}

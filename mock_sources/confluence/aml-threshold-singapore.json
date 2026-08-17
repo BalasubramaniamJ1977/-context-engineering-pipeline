@@ -1,0 +1,14 @@
+{
+  "id": "CONF-1005",
+  "space": "PAYMENTS",
+  "title": "AML threshold — Singapore",
+  "page_type": "Business Rules",
+  "status": "Active",
+  "owner": "K. Mensah",
+  "labels": ["aml", "singapore", "threshold", "approved"],
+  "version": 5,
+  "superseded_by": null,
+  "created": "2024-08-01",
+  "updated": "2026-07-24",
+  "body_markdown": "# AML threshold — Singapore\n\n## Purpose\nDefines the aggregate daily transaction threshold that triggers enhanced AML review for Singapore-domiciled accounts.\n\n## Business Rules\nThe aggregate daily threshold is SGD 20,000, applied per-account. Transactions that would cause the per-account aggregate to exceed this threshold within a rolling 24-hour window must be routed to enhanced AML review before settlement.\n\n## Dependencies\nSanctionsService, AML case management system.\n"
+}

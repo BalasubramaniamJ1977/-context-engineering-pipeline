@@ -1,0 +1,15 @@
+intent: code-review
+primary_roles: [developer, architect]
+keywords: [review this, "code review", "pull request", pr review, refactor]
+sources:
+  required_viewpoints: [technical_implementation]
+  optional_viewpoints: [architecture_structure, data_model]
+  excluded_viewpoints: [business_process]
+budget:
+  max_tokens: 6000
+  min_score: 0.0
+graph_enrichment:
+  enabled: true
+  hops: 2
+freshness:
+  max_age_days: 90

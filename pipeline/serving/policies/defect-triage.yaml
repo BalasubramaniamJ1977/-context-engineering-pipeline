@@ -1,0 +1,15 @@
+intent: defect-triage
+primary_roles: [sre, developer]
+keywords: [bug, defect, error, exception, "stack trace", "root cause", triage]
+sources:
+  required_viewpoints: [observability_incident]
+  optional_viewpoints: [technical_implementation, operational_procedure]
+  excluded_viewpoints: [business_process]
+budget:
+  max_tokens: 6000
+  min_score: 0.0
+graph_enrichment:
+  enabled: true
+  hops: 2
+freshness:
+  max_age_days: 14

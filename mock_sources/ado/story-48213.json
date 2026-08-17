@@ -1,0 +1,20 @@
+{
+  "id": "48213",
+  "type": "Story",
+  "title": "As a merchant, I can view FX settlement rules",
+  "state": "Closed",
+  "area_path": "Payments\\Singapore\\FAST",
+  "owner": "S. Idris",
+  "tags": ["FX", "Settlement", "Merchant"],
+  "description": "As a merchant integrating with the FAST rail, I need to view the FX settlement rules that apply to my incoming payments, so that I can reconcile expected vs received amounts.",
+  "acceptance_criteria": [
+    "Given a merchant is viewing a settled FAST payment, the FX rate applied must be shown alongside the settlement amount.",
+    "The FX rate shown must come from the rate that was locked at quote time, not the rate at settlement time.",
+    "If no FX conversion applied (same-currency settlement), the rules screen must state 'No conversion applied' rather than a rate.",
+    "Settlement must not be marked complete until the sanctions screening result is attached to the transaction record."
+  ],
+  "linked_feature": "4002",
+  "superseded_by": null,
+  "created": "2026-05-18",
+  "updated": "2026-06-30"
+}

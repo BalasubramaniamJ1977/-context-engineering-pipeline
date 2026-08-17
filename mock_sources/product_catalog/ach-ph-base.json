@@ -1,0 +1,24 @@
+{
+  "id": "PROD-ACH-PH",
+  "title": "ACH — Philippines (PDDTS / InstaPay Batch)",
+  "domain": "payments",
+  "family": "Domestic Batch / ACH",
+  "product_code": "ACH-PH",
+  "scope": "base",
+  "variant_key": null,
+  "country": "PH",
+  "base_product_id": null,
+  "capabilities": [
+    {"sub_type": "ACH Credit", "direction": "outward"},
+    {"sub_type": "ACH Credit", "direction": "inward"}
+  ],
+  "page_type": "Product Rule Base",
+  "status": "Active",
+  "owner": "M. Reyes",
+  "labels": ["product", "ach", "philippines", "batch-payments", "approved"],
+  "version": 1,
+  "superseded_by": null,
+  "created": "2025-06-15",
+  "updated": "2026-02-22",
+  "body_markdown": "# ACH — Philippines (PDDTS)\n\n## Purpose\nDefines the platform's rules for Philippine peso batch credit transfers via PDDTS (Peso Net / PhilPaSS batch clearing), operated under BSP (Bangko Sentral ng Pilipinas) oversight.\n\n## Scope\nApplies to batch-settled domestic PHP credit transfers between participating Philippine banks.\n\n## Business Rules\n- Batch cycles settle multiple times per business day; not real-time.\n- Both outward (this platform originates) and inward (this platform receives from an external bank via the clearing house) credit are supported.\n- Regulator of record: BSP.\n\n## Interfaces\n`AchBatchEntry` (PH) — `payerAccount`, `payeeAccount`, `payeeBankCode`, `amountMinorUnits`.\n\n## Dependencies\nPDDTS batch clearing interface, BSP settlement calendar.\n\n## Glossary\nPDDTS — Philippine Domestic Dollar Transfer System naming convention adapted here for peso batch clearing; BSP — the Philippine central bank.\n"
+}

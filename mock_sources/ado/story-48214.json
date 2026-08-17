@@ -1,0 +1,19 @@
+{
+  "id": "48214",
+  "type": "Story",
+  "title": "As an ops user, I can view failed settlement retries",
+  "state": "Active",
+  "area_path": "Payments\\Singapore\\FAST",
+  "owner": "A. Novak",
+  "tags": ["Ops", "Settlement", "Retry"],
+  "description": "As an operations user on the payments desk, I need to see the retry history of a failed FAST settlement so that I can decide whether to manually intervene or wait for the automatic retry policy to complete.",
+  "acceptance_criteria": [
+    "The retry screen must show attempt count, last error, and next scheduled retry time.",
+    "Retries must follow the policy defined in the Failed Settlement Retry Runbook.",
+    "Manual override of the retry schedule must be logged with the acting user's identity."
+  ],
+  "linked_feature": "4002",
+  "superseded_by": null,
+  "created": "2026-05-22",
+  "updated": "2026-07-15"
+}

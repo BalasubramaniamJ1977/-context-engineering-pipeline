@@ -1,0 +1,21 @@
+intent: impact-analysis
+primary_roles: [architect, pm]
+keywords: [impact, "what depends on", "who uses", downstream, upstream, "affects what"]
+sources:
+  # Same reasoning as test-generation: architecture_structure alone is too
+  # narrow a required filter when the entity being asked about (e.g. "impact
+  # of changing SanctionsService") may only have business_process- or
+  # technical_implementation-tagged articles today. The graph traversal
+  # (below) is what actually answers 'impact' — this filter just governs
+  # which directly-retrieved documents accompany it.
+  required_viewpoints: [architecture_structure, technical_implementation, business_process]
+  optional_viewpoints: [data_model]
+  excluded_viewpoints: []
+budget:
+  max_tokens: 8000
+  min_score: 0.0
+graph_enrichment:
+  enabled: true
+  hops: 3
+freshness:
+  max_age_days: 365

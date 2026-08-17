@@ -1,0 +1,17 @@
+{
+  "id": "48360",
+  "type": "Task",
+  "title": "Update AML threshold documentation for Singapore",
+  "state": "Active",
+  "area_path": "Payments\\AML",
+  "owner": "K. Mensah",
+  "tags": ["AML", "Singapore", "Documentation"],
+  "description": "Minor wording clarification: update the Singapore AML threshold documentation to clarify that the SGD 20,000 aggregate daily threshold applies per-customer, not per-account, matching current MAS guidance. No change to the threshold value itself.",
+  "acceptance_criteria": [
+    "Documentation wording updated to say 'per-customer' instead of 'per-account'."
+  ],
+  "linked_feature": "4002",
+  "superseded_by": null,
+  "created": "2026-07-20",
+  "updated": "2026-07-24"
+}

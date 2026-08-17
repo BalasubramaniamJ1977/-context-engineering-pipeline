@@ -1,0 +1,23 @@
+{
+  "id": "PROD-RTGS-GB",
+  "title": "RTGS — United Kingdom Overlay (CHAPS)",
+  "domain": "payments",
+  "family": "High-Value RTGS",
+  "product_code": "RTGS",
+  "scope": "variant",
+  "variant_key": "GB",
+  "base_product_id": "PROD-RTGS-BASE",
+  "capabilities": [
+    {"sub_type": "Customer Transfer", "direction": "outward"},
+    {"sub_type": "Customer Transfer", "direction": "inward"}
+  ],
+  "page_type": "Product Rule Country Overlay",
+  "status": "Active",
+  "owner": "S. Idris",
+  "labels": ["product", "rtgs", "uk", "regulatory", "approved"],
+  "version": 2,
+  "superseded_by": null,
+  "created": "2025-04-22",
+  "updated": "2026-04-30",
+  "body_markdown": "# RTGS — United Kingdom Overlay (CHAPS)\n\n## Purpose\nUK-specific rules that extend the RTGS base product for high-value same-day sterling settlement via CHAPS, operated under the Bank of England's RTGS infrastructure.\n\n## Scope\nApplies to RTGS payments where the payer or payee account is domiciled in the UK and routed via CHAPS.\n\n## Business Rules (overrides / additions to base)\n- No regulatory minimum amount, but CHAPS is conventionally used for high-value, time-critical payments; low-value transfers should use Faster Payments instead.\n- Operating window is 06:00 to 18:00 UK time on CHAPS business days (Bank of England calendar).\n- Routing requires a valid UK sort code and account number for both payer and payee, in addition to the base account fields.\n- Regulator of record: Bank of England; CHAPS is a systemically important payment system under the Bank of England's oversight.\n\n## Interfaces\n`RtgsPaymentRequest` (UK) — base schema plus `payerSortCode`, `payeeSortCode`.\n\n## Dependencies\nRTGS base product rules, UK sort code directory, Bank of England CHAPS business-day calendar.\n\n## Glossary\nCHAPS — Clearing House Automated Payment System, the UK's RTGS-based high-value payment system.\n"
+}

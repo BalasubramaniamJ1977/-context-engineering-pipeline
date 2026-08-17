@@ -1,0 +1,14 @@
+{
+  "id": "CONF-1002",
+  "space": "PAYMENTS",
+  "title": "FAST Payment cut-off & peak handling",
+  "page_type": "Business Rules",
+  "status": "Active",
+  "owner": "R. Tan",
+  "labels": ["business-rule", "fast", "cutoff", "approved"],
+  "version": 6,
+  "superseded_by": null,
+  "created": "2024-02-11",
+  "updated": "2026-07-01",
+  "body_markdown": "# FAST Payment cut-off & peak handling\n\n## Purpose\nDefines the same-day settlement cut-off time for Singapore FAST transfers, including the peak-period extension.\n\n## Scope\nApplies to all FAST payments processed through the Payments platform for Singapore-domiciled accounts.\n\n## Business Rules\n- Cut-off for same-day FAST transfer is 22:00 SGT, extended to 23:30 during peak periods.\n- Peak periods are declared on the shared peak calendar (typically month-end and public-holiday eves).\n- A payment received after the applicable cut-off is queued for next-business-day processing, not rejected.\n\n## Dependencies\nPeak calendar service, PaymentDispatcher.\n\n## Open Questions\nWhether the peak extension should apply automatically on declared bank holidays in Malaysia given cross-border FAST/DuitNow linkage — not yet decided.\n"
+}

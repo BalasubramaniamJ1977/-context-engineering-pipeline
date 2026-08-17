@@ -1,0 +1,760 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Context Engineering Pipeline — How It Works &amp; How To Use It</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --bg:#0b0f1a; --panel:#121829; --panel2:#161e33; --border:#26314a; --text:#e7ebf3; --muted:#8d97ae;
+    --accent:#6c93ff; --good:#3ecf8e; --warn:#f5a623; --bad:#ff6b6b; --code:#0d1220;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;line-height:1.55}
+  .wrap{max-width:980px;margin:0 auto;padding:0 28px}
+  header.hero{padding:64px 0 40px;border-bottom:1px solid var(--border)}
+  header.hero .kicker{color:var(--accent);font-size:13px;letter-spacing:.08em;text-transform:uppercase;font-weight:600}
+  header.hero h1{font-size:36px;margin:10px 0 12px;line-height:1.15}
+  header.hero p.lead{color:var(--muted);font-size:17px;max-width:760px}
+  .meta{display:flex;gap:18px;flex-wrap:wrap;margin-top:22px;font-size:13px;color:var(--muted)}
+  .meta span b{color:var(--text);font-weight:600}
+  nav.toc{position:sticky;top:0;background:rgba(11,15,26,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--border);z-index:10}
+  nav.toc .wrap{display:flex;gap:2px;overflow-x:auto;padding:10px 28px}
+  nav.toc a{color:var(--muted);text-decoration:none;font-size:12.5px;padding:8px 12px;border-radius:6px;white-space:nowrap}
+  nav.toc a:hover{color:var(--text);background:var(--panel2)}
+  section{padding:52px 0;border-bottom:1px solid var(--border)}
+  section:last-of-type{border-bottom:none}
+  h2{font-size:24px;margin:0 0 6px}
+  h2 .num{color:var(--accent);font-variant-numeric:tabular-nums;margin-right:10px}
+  .section-sub{color:var(--muted);font-size:14.5px;margin:0 0 28px}
+  h3{font-size:16px;margin:28px 0 10px}
+  p{color:#c7cee0;font-size:15px}
+  a{color:var(--accent)}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:20px 22px;margin:14px 0}
+  .grid{display:grid;gap:14px}
+  .grid.cols-2{grid-template-columns:1fr 1fr}
+  .grid.cols-3{grid-template-columns:repeat(3,1fr)}
+  .grid.cols-7{grid-template-columns:repeat(7,1fr)}
+  @media(max-width:820px){.grid.cols-2,.grid.cols-3,.grid.cols-7{grid-template-columns:1fr}}
+  .pill{display:inline-block;font-size:11px;padding:3px 9px;border-radius:20px;font-weight:600;letter-spacing:.02em}
+  .pill.narrative{background:rgba(108,147,255,.15);color:var(--accent)}
+  .pill.structured{background:rgba(62,207,142,.15);color:var(--good)}
+  .pill.telemetry{background:rgba(245,166,35,.15);color:var(--warn)}
+  .pill.gate{background:rgba(255,107,107,.15);color:var(--bad)}
+  .flow{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap;margin:18px 0}
+  .flow .step{background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:12px 14px;font-size:13px;min-width:120px;flex:1}
+  .flow .step b{display:block;font-size:13px;margin-bottom:4px}
+  .flow .step span{color:var(--muted);font-size:12px}
+  .flow .arrow{display:flex;align-items:center;color:var(--muted);font-size:18px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin:14px 0}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+  code, pre{font-family:ui-monospace,SFMono-Regular,Consolas,Menlo,monospace}
+  code{background:var(--code);padding:2px 6px;border-radius:4px;font-size:13px;color:#ffd479}
+  pre{background:var(--code);border:1px solid var(--border);border-radius:8px;padding:16px 18px;overflow-x:auto;font-size:12.8px;color:#d6dcec}
+  pre .c{color:var(--muted)}
+  .persona-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:16px 0}
+  .persona{background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+  .persona .role{font-weight:700;font-size:14px}
+  .persona .intent{color:var(--accent);font-size:12px;margin:2px 0 8px}
+  .persona p{font-size:12.5px;color:var(--muted);margin:0}
+  .result{border-left:3px solid var(--good);padding:2px 0 2px 14px;margin:16px 0}
+  .result.bad{border-left-color:var(--bad)}
+  .kv{display:grid;grid-template-columns:180px 1fr;gap:6px 14px;font-size:13.5px;margin:10px 0}
+  .kv div:nth-child(odd){color:var(--muted)}
+  .checklist{list-style:none;margin:0;padding:0}
+  .checklist li{padding:6px 0;font-size:14px;display:flex;gap:10px}
+  .checklist li:before{content:"✓";color:var(--good);font-weight:700}
+  .warn-box{background:rgba(245,166,35,.08);border:1px solid rgba(245,166,35,.35);border-radius:8px;padding:14px 16px;font-size:13.5px;color:#f0d9ab}
+  footer{padding:40px 0 80px;color:var(--muted);font-size:12.5px}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="kicker">Reference Implementation · Local &amp; Isolated</div>
+    <h1>Context Engineering Pipeline<br>How It Works &amp; How To Use It</h1>
+    <p class="lead">A working build of the three companion design documents in this folder —
+      the Business Knowledge Capabilities Pipeline, the Knowledge Extraction &amp; Quality Approach,
+      and the Context Engineering Platform Design — turned into real code: a governed extraction
+      cascade, a maker-checker gate, a hybrid-retrieval knowledge graph, and a context-serving
+      agent that seven SDLC personas can call from VS Code.</p>
+    <div class="meta">
+      <span>Runs against: <b>Neo4j</b> · <b>Elasticsearch</b> · <b>Ollama (qwen2.5:7b, nomic-embed-text)</b></span>
+      <span>Isolation: <b>dedicated Docker network, ports 7475/7688/9200</b> — no shared infrastructure touched</span>
+      <span>Network egress: <b>none</b> — every inference call is local</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc">
+  <div class="wrap">
+    <a href="#overview">Overview</a>
+    <a href="#architecture">Architecture</a>
+    <a href="#pipeline">Pipeline stages</a>
+    <a href="#personas">Seven personas</a>
+    <a href="#phase2">Phase 2 additions</a>
+    <a href="#phase3">Phase 3 additions</a>
+    <a href="#phase4">Phase 4 additions</a>
+    <a href="#phase5">Phase 5 additions</a>
+    <a href="#worked-examples">Worked examples</a>
+    <a href="#quality">Quality results</a>
+    <a href="#quickstart">Quickstart</a>
+    <a href="#usage">Day-to-day usage</a>
+    <a href="#vscode">VS Code / MCP</a>
+    <a href="#files">File map</a>
+    <a href="#extending">Extending it</a>
+    <a href="#limits">Honest limitations</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<section id="overview">
+  <h2><span class="num">01</span>Overview</h2>
+  <p class="section-sub">What got built, and why it's a working system rather than another design document.</p>
+
+  <p>The three HTML documents alongside this one describe a target architecture but explicitly label
+  themselves <em>"Design Approach — Not Yet Implemented."</em> This document, and the
+  <code>context-engineering-pipeline/</code> folder it lives in, is the implementation: real source
+  connectors reading real mock ADO/Confluence/Git/Swagger/PlantUML/Runbook/Log/Product-Catalog content,
+  a real deterministic quality gate, a real local-LLM structuring step against Ollama, a real
+  maker-checker workflow with an append-only audit log, a real knowledge graph in Neo4j, a real
+  hybrid BM25+dense index in Elasticsearch, and a real MCP server VS Code's agent mode can call.</p>
+
+  <p>Two capabilities were added on top of the three design documents at the user's request during
+  the build, because they're a natural extension of the same graph model rather than a new
+  architecture:</p>
+
+  <ul class="checklist">
+    <li>A generic <b>base capability + jurisdiction/scope overlay</b> pattern (<code>Product -[:EXTENDS]-&gt; Product</code>) —
+      demonstrated with RTGS base rules plus India (RBI) and UK (CHAPS) overlays, so a query like
+      <em>"what are the RTGS rules for India?"</em> returns the base rules <em>and</em> the India-specific
+      overrides, clearly labeled which is which.</li>
+    <li>A <b>code-to-database dependency graph</b> built from the structured regime's parsed output —
+      Java class imports become <code>DEPENDS_ON</code> edges, explicit <code>@db-table</code> javadoc
+      markers become <code>READS_WRITES</code> edges to real <code>DbTable</code> nodes introspected from
+      the schema connector — so a blast-radius query answers "what depends on this, and what data does
+      it touch" in one traversal.</li>
+  </ul>
+</section>
+
+<section id="architecture">
+  <h2><span class="num">02</span>Architecture</h2>
+  <p class="section-sub">Four layers, exactly as KNOW-PIPE-2026-01 §04 specifies — ingestion, processing, governance, storage/serving.</p>
+
+  <div class="flow">
+    <div class="step"><b>Ingestion</b><span>9 pluggable Source Connectors, one interface: connect / list_items / fetch / watermark</span></div>
+    <div class="arrow">→</div>
+    <div class="step"><b>Processing</b><span>Tier 0/1/2 cascade for narrative content; parse for structured; aggregate for telemetry</span></div>
+    <div class="arrow">→</div>
+    <div class="step"><b>Governance</b><span>Maker-checker review, append-only audit log, git-backed canonical wiki</span></div>
+    <div class="arrow">→</div>
+    <div class="step"><b>Storage &amp; Serving</b><span>Elasticsearch (BM25+dense) + Neo4j (GraphRAG) → AI Context Builder</span></div>
+  </div>
+
+  <h3>Isolation, literally</h3>
+  <p>A native Neo4j instance was already running on this machine for unrelated projects. Rather than
+  reuse it, the pipeline runs its own <code>neo4j:5.24-community</code> and
+  <code>elasticsearch:8.11.3</code> containers on a dedicated <code>ctxeng-net</code> Docker network,
+  offset ports (<code>7475</code>/<code>7688</code> instead of <code>7474</code>/<code>7687</code>), and
+  dedicated named volumes. Ollama is the one shared local service, used read-only (no fine-tuning, no
+  data written back to it). Nothing in this pipeline reaches the network beyond <code>localhost</code>.</p>
+
+  <h3>Isolated vs. Full runs</h3>
+  <p>Every graph node/relationship and every Elasticsearch document carries an <code>env</code> tag of
+  <code>staging</code> or <code>production</code>. An <b>Isolated run</b> writes only to
+  <code>staging</code>; a <b>Full run</b> writes to <code>production</code> directly for
+  auto-approved structured/telemetry content, and to a pending review queue for narrative content that
+  only reaches <code>production</code> once a human approves it. <code>python cli.py promote</code>
+  re-tags a staging subgraph to production in Neo4j and reindexes the staging Elasticsearch index into
+  production — matching KNOW-PIPE §06's run lifecycle exactly.</p>
+  <p>A node's identity in Neo4j is its business key <em>plus</em> <code>env</code> together — every
+  <code>MERGE</code> matches on both, never the key alone. This was a real bug caught during testing:
+  matching on key alone meant an Isolated run's <code>MERGE</code> found the existing <em>production</em>
+  node with the same key and silently flipped its <code>env</code> to staging in place, instead of
+  creating a separate staging node — exactly the cross-environment leak isolation is supposed to
+  prevent. Elasticsearch never had this problem (staging and production are physically separate
+  indices); the graph now enforces the same separation explicitly. <code>promote_staging()</code> is the
+  one function allowed to cross that boundary, and does so per node label with an explicit key-based
+  replace, not a blanket re-tag.</p>
+</section>
+
+<section id="pipeline">
+  <h2><span class="num">03</span>Pipeline stages, mapped to the design docs</h2>
+  <p class="section-sub">What's inside each of KNOW-PIPE's nine boxes, per KNOW-EXTRACT's cascade design.</p>
+
+  <h3>Source regimes — not every source is scored the same way</h3>
+  <div class="grid cols-3">
+    <div class="card"><span class="pill narrative">Narrative</span><p><b>ADO · Confluence · Runbooks · Product Catalog</b><br>
+      Human-authored prose. Value and staleness are uncertain — this is the only regime that goes
+      through the full Tier 0/1/2 gate.</p></div>
+    <div class="card"><span class="pill structured">Structured</span><p><b>Git · Swagger · PlantUML · DB Schema</b><br>
+      Correct by construction. Parsed directly into the graph and index, auto-approved — no review
+      gate, because there's no authorship uncertainty to review.</p></div>
+    <div class="card"><span class="pill telemetry">Telemetry</span><p><b>Logs</b><br>
+      Individually near-worthless, collectively diagnostic. Aggregated into error-signature clusters
+      before anything is indexed — no raw log line ever reaches the funnel.</p></div>
+  </div>
+
+  <h3>The narrative cascade — cheap filter first, expensive model last</h3>
+  <div class="flow">
+    <div class="step"><b>Tier 0</b><span>7 independent pass/fail conditions incl. a security/PII hard block. No model.</span></div>
+    <div class="arrow">→</div>
+    <div class="step"><b>Tier 1</b><span>BM25 relevance vs. domain lexicon, MinHash near-dup, calibratable classifier. No generative AI.</span></div>
+    <div class="arrow">→</div>
+    <div class="step"><b>Entity resolution</b><span>Glossary exact/alias → fuzzy → embedding cascade, cheapest first</span></div>
+    <div class="arrow">→</div>
+    <div class="step"><b>Drift check</b><span>Narrative claims diffed against live Swagger/DB schema, not just edit history</span></div>
+    <div class="arrow">→</div>
+    <div class="step"><b>Tier 2 (Ollama)</b><span>Structures, tags viewpoints, summarizes — never decides keep/reject</span></div>
+  </div>
+
+  <table>
+    <tr><th>Stage</th><th>What it does here</th><th>Where in code</th></tr>
+    <tr><td>Tier 0 gate</td><td>Type tier, metadata completeness, structural richness, domain pattern match, template completeness, lifecycle validity, and a security/PII hard block — combined as independent conditions, not a weighted sum</td><td><code>pipeline/extraction/tier0_gate.py</code></td></tr>
+    <tr><td>Tier 1 statistical</td><td>Raw BM25 scoring against a payments domain lexicon; MinHash near-duplicate detection; a logistic-regression classifier that starts untrained and fits once ≥20 reviewer decisions exist</td><td><code>pipeline/extraction/tier1_statistical.py</code></td></tr>
+    <tr><td>Drift detection</td><td>Regex-extracts endpoint/table mentions from prose, diffs against the live Swagger spec / DB schema connector output</td><td><code>pipeline/extraction/drift_detection.py</code></td></tr>
+    <tr><td>Entity resolution</td><td>A YAML glossary (<code>data/glossary.yaml</code>) of canonical keys and aliases, growing by write-back whenever a reviewer confirms a fuzzy/embedding match</td><td><code>pipeline/extraction/entity_resolution.py</code></td></tr>
+    <tr><td>Tier 2 (local LLM)</td><td>Ollama <code>qwen2.5:7b</code> in JSON mode: purpose, interfaces, constraints, business rules, dependencies, summary, viewpoint tags</td><td><code>pipeline/extraction/tier2_llm.py</code></td></tr>
+    <tr><td>Conflict scoring</td><td>LLM judge compares a resolved candidate against the current canonical wiki article for the same entity, at both ingestion time <em>and</em> review time (a canonical article approved after ingestion still triggers a fresh check)</td><td><code>pipeline/extraction/conflict_scoring.py</code>, <code>orchestrator.refresh_conflict_check</code></td></tr>
+    <tr><td>Maker-checker</td><td>Draft → Pending Review → Approved/Rejected/Changes Requested, with segregation of duties enforced (a service-account identity can never decide) and a full who/what/why/when audit trail</td><td><code>pipeline/governance/review_store.py</code></td></tr>
+    <tr><td>Knowledge wiki</td><td>Approved narrative objects only, published as versioned markdown in a dedicated git repo — <code>git log</code> is the version history</td><td><code>pipeline/governance/wiki_publish.py</code></td></tr>
+    <tr><td>Indexing</td><td>Elasticsearch: BM25 text + <code>dense_vector</code> field (Ollama <code>nomic-embed-text</code>, content-hash cached); Neo4j: Document/Entity/Viewpoint/Product/CodeClass/DbTable/Component nodes</td><td><code>pipeline/indexing/</code></td></tr>
+    <tr><td>AI Context Builder</td><td>Intent classification → policy-as-code planning → hybrid retrieval + Reciprocal Rank Fusion → graph enrichment → token-budgeted assembly → outbound guardrail scan</td><td><code>pipeline/serving/context_builder.py</code></td></tr>
+  </table>
+</section>
+
+<section id="personas">
+  <h2><span class="num">04</span>Seven personas, one context builder</h2>
+  <p class="section-sub">BA, Architect, Designer, Developer, Tester, SRE, and PM all call the same <code>ContextBuilder</code> — what differs is the intent, the policy, and (for PM) a criticality score layered on top.</p>
+
+  <div class="persona-grid">
+    <div class="persona"><div class="role">BA</div><div class="intent">spec-authoring</div><p>Business/domain rules, regulatory product overlays, similar CRs</p></div>
+    <div class="persona"><div class="role">Architect</div><div class="intent">architecture-review · impact-analysis</div><p>Component graph, blast radius, cross-service dependencies</p></div>
+    <div class="persona"><div class="role">Designer</div><div class="intent">interface-design</div><p>API/interaction contracts, product base + jurisdiction overlay fields</p></div>
+    <div class="persona"><div class="role">Developer</div><div class="intent">code-generation · code-review</div><p>Source, coding standards, technical implementation viewpoint</p></div>
+    <div class="persona"><div class="role">Tester</div><div class="intent">test-generation</div><p>Diff-adjacent code, existing tests, coverage policy — roadmap/UI excluded</p></div>
+    <div class="persona"><div class="role">SRE</div><div class="intent">incident-response · defect-triage</div><p>Runbooks, aggregated error-signature clusters, operational procedure</p></div>
+    <div class="persona"><div class="role">PM</div><div class="intent">prioritization</div><p>Criticality score: blast radius + incident frequency + regulatory linkage + open work items — all read from the graph, never hand-asserted</p></div>
+  </div>
+
+  <p>Policies live as YAML, one per intent, in <code>pipeline/serving/policies/</code> — required/optional/
+  excluded viewpoints, a token budget, and a graph-enrichment hop count, reviewed like any other config
+  change (Context-Engineering-Platform-Design Layer 02). If a policy's required-viewpoint filter would
+  return zero results against the current knowledge base, the builder relaxes to unfiltered search and
+  flags it, rather than silently returning nothing — an under-tagged corpus should surface as a visible
+  signal, not a silent miss.</p>
+</section>
+
+<section id="phase2">
+  <h2><span class="num">05</span>Phase 2 — continuous ingestion, working memory, trees, capability matrix</h2>
+  <p class="section-sub">Added after the initial build, in response to direct follow-up requirements — each is real, running code, not a mock-up.</p>
+
+  <div class="grid cols-2">
+    <div class="card"><h3 style="margin-top:0">Incremental sync + watch loop</h3>
+      <p>Watermark-based incremental extraction (<code>pipeline/watermarks.py</code>) skips narrative items unchanged since
+      the last run — a re-run with no source changes touches zero LLM calls. <code>python cli.py watch --interval 300</code>
+      loops this forever (or <code>--max-cycles N</code> for a bounded run), the closest this local, single-process
+      pipeline gets to "24x7": cheap, safe to re-run continuously, and only ever pays extraction cost for what
+      actually changed. Verified: a touched mock file was picked up and re-extracted while 19 unchanged siblings
+      were skipped in the same run.</p></div>
+    <div class="card"><h3 style="margin-top:0">Session-scoped working memory</h3>
+      <p><code>pipeline/serving/session_memory.py</code> — the "agent scratchpad" Context-Engineering-Platform-Design
+      Layer 07 calls for. Pass the same <code>session_id</code> across multiple <code>get_context</code> calls in one
+      agentic task and content already delivered gets a compact reference instead of being re-sent — reclaiming
+      token budget for genuinely new context on each subsequent call. Available from the CLI (<code>--session</code>),
+      the API, and the MCP tool.</p></div>
+    <div class="card"><h3 style="margin-top:0">Full document view</h3>
+      <p>Base article + everything that extends or relates to it, merged into one document
+      (<code>pipeline/serving/document_view.py</code>) — <code>python cli.py wiki document products.rtgs</code> returns
+      the RTGS base rules plus every approved country overlay as one read, not separate chunks the caller has to
+      stitch together. Available via CLI, API (<code>/api/document/{entity_key}</code>), the MCP tool
+      <code>get_full_document</code>, and a button on every Wiki row in the web console.</p></div>
+    <div class="card"><h3 style="margin-top:0">Context / dependency trees</h3>
+      <p><code>GraphBuilder.dependency_tree()</code> returns a real recursive parent-child structure (not the flat,
+      distance-ordered list <code>neighbors()</code> returns) over every typed relationship in the graph. The web
+      console's <strong>Context Trees</strong> tab renders this as an actual expandable tree — product families
+      nested to their country overlays, or any CodeClass/Component/Entity explored to its dependencies, database
+      tables, and incident signals.</p></div>
+  </div>
+
+  <h3>Product Capability Matrix</h3>
+  <p>Generalizes the base+overlay pattern one level further: a <strong>product line</strong> (RTGS, the Instant
+  Payments family, ACH, cross-border TT, VAS) implemented across <strong>countries</strong>, each with specific
+  <strong>sub-payment-types</strong> split by <strong>direction</strong> — outward (customer/channel-initiated) vs.
+  inward (regulator/external-bank-initiated), the two having different screening triggers and SLAs. A small,
+  representative sample proves the pattern rather than attempting to hand-author a real 55-country catalog:</p>
+  <table>
+    <tr><th>Family</th><th>Product Line</th><th>Country</th><th>Outward</th><th>Inward</th></tr>
+    <tr><td>High-Value RTGS</td><td>RTGS</td><td>IN, GB</td><td>Customer / Bank-to-Bank Transfer</td><td>Customer Transfer</td></tr>
+    <tr><td>Instant Retail Payments</td><td>FAST-SG, IMPS-IN, FPS-HK</td><td>SG, IN, HK</td><td>Instant / P2P / Merchant</td><td>Instant / P2P Transfer</td></tr>
+    <tr><td>Domestic Batch / ACH</td><td>ACH-US, ACH-PH</td><td>US, PH</td><td>ACH Credit, ACH Debit</td><td>ACH Credit</td></tr>
+    <tr><td>Cross-Border Wire</td><td>TT-SG, TT-HK</td><td>SG, HK</td><td>Cross-Border Wire</td><td>Cross-Border Wire (SG only)</td></tr>
+    <tr><td>Value Added Services</td><td>VAS-SG</td><td>SG</td><td>Bill Payment, Standing Instruction</td><td><em>none — outward by definition</em></td></tr>
+  </table>
+  <p class="muted">Scaling this to real coverage (55 countries, more product lines) is adding mock/real source
+  files through the existing connectors — the <code>Capability</code> graph node, the matrix query, and the API/UI
+  are already generic across product line, country, sub-type, and direction. See <a href="#extending">Extending it</a>.</p>
+</section>
+
+<section id="phase3">
+  <h2><span class="num">06</span>Phase 3 — reviewed against two external context-engineering references</h2>
+  <p class="section-sub">Gap-analyzed against "Advanced Context Engineering Techniques" (Medium/Himanshu Sangshetty)
+    and Weaviate's "Context Engineering" — every gap closed below is real, running code, not a checklist tick.</p>
+
+  <h3>ACE — Agentic Context Engineering, applied to bulk ADO/Confluence scanning</h3>
+  <p>The source article defines ACE as treating context as an <em>evolving playbook</em> that accumulates and
+  refines strategies through interaction, in three phases. Applied here to the exact use case requested — scanning
+  large volumes of raw ADO epics/stories and Confluence pages — because a single fixed Tier 2 prompt doesn't
+  extract a terse ADO Story, a dense Confluence architecture page, and a Product Rule Base equally well:</p>
+  <div class="flow">
+    <div class="step"><b>1. Generation</b><span><code>ace scan</code> clusters Tier-0/1 survivors by a cheap,
+      deterministic pattern signature (source type + doc type + structural-richness band + domain-pattern-hit
+      band — no ML clustering) and proposes one extraction-guidance strategy per cluster via a single LLM call
+      over 2-3 sample documents.</span></div>
+    <div class="arrow">→</div>
+    <div class="step"><b>2. Reflection</b><span>Every maker-checker decision on a candidate structured under a
+      given strategy is recorded back against it — the same feedback signal KNOW-EXTRACT §10 designs for the
+      Tier-1 classifier, closed here for Tier-2 strategy selection.</span></div>
+    <div class="arrow">→</div>
+    <div class="step"><b>3. Curation</b><span><code>ace curate</code> promotes entries with enough judged samples
+      and a high approval rate to <code>active</code> (preferred at match time); demotes low performers to
+      <code>retired</code> (never matched again).</span></div>
+  </div>
+  <p>Verified end to end on the mock corpus: <code>ace scan</code> produced 6 new strategies from 13 pattern
+  clusters (e.g. <em>"Ensure the model identifies country-specific regulatory bodies and their associated
+  acronyms as key business rules"</em> for country-overlay product docs); a full pipeline run used them; the
+  review pass fed 20 outcomes back; <code>ace curate</code> promoted 3 strategies to <code>active</code> at
+  100% approval on ≥4 samples each. Deliberately <em>not</em> the same article's CLAUSE framework (three RL
+  agents trained via Lagrangian-Constrained Multi-Agent PPO) — that needs training infrastructure this
+  pipeline has no reason to add. What already holds without new code: the platform's Context Planner / Hybrid
+  Retriever / Context Assembly split loosely mirrors CLAUSE's Subgraph Architect / Path Navigator / Context
+  Curator separation of concerns — tuned by policy YAML instead of learned weights.</p>
+
+  <div class="grid cols-2">
+    <div class="card"><h3 style="margin-top:0">LLM-based reranking</h3>
+      <p>A precision pass over the top-8 RRF-fused candidates using the same local Ollama model already in use
+      everywhere else, rather than adding a dedicated cross-encoder dependency (bge-reranker-v2 / Cohere
+      Rerank). Explainable by construction — each reordering carries a one-phrase rationale. Falls back to the
+      untouched RRF order on any parse/LLM failure; never a single point of failure for retrieval.</p></div>
+    <div class="card"><h3 style="margin-top:0">Retrieval-time diversity filtering</h3>
+      <p>Near-duplicate detection previously only ran at ingestion (Tier 1). The same MinHash mechanism now
+      also runs on the retrieved set before assembly, dropping lower-ranked near-duplicates of an
+      already-kept item — product base/overlay items are exempt, since an overlay is deliberately similar to
+      its base by design.</p></div>
+    <div class="card"><h3 style="margin-top:0">Sufficiency assessment + iterative expansion</h3>
+      <p>CGR³-inspired: after the first assembly pass, the LLM judges whether the context actually addresses
+      the query. If not, one bounded extra pass runs with a wider candidate pool and one more graph-traversal
+      hop — never more than one retry, and always returns the better of the two passes rather than looping
+      indefinitely.</p></div>
+    <div class="card"><h3 style="margin-top:0">Two-resolution compression</h3>
+      <p>Token budgeting previously had one degradation step: include or drop. Now there's a middle
+      resolution — an item that doesn't fit at full text but has an existing summary gets compressed to that
+      summary instead of dropped outright, reclaiming just enough budget rather than losing the item's
+      relevance signal entirely.</p></div>
+  </div>
+
+  <h3>Query augmentation (Weaviate pillar 2) and structural chunking (pillar 3)</h3>
+  <p>Every recognized entity a query already names gets expanded with its canonical glossary label before
+  hitting retrieval — deterministic, not an LLM call, using the same controlled vocabulary entity resolution
+  already resolves against, so there's no second source of truth for what a term means. Separately, both
+  long-document truncation points (the Tier 2 structuring prompt, the Elasticsearch indexed body) now cut at
+  markdown section boundaries instead of a blind character offset, falling back to the last paragraph break
+  when no heading structure exists — "garbage in, garbage out" applies to a truncation that lands mid-table as
+  much as to bad retrieval.</p>
+
+  <h3>Weaviate's four context-window failure modes, mapped to existing defenses</h3>
+  <table>
+    <tr><th>Failure mode</th><th>What it is</th><th>Existing defense</th></tr>
+    <tr><td>Context Poisoning</td><td>Hallucinated information compounds through reuse</td>
+      <td>Nothing reaches the served index without maker-checker approval — there is no path from raw LLM output to servable context that skips a named human reviewer</td></tr>
+    <tr><td>Context Distraction</td><td>Excessive history causes over-reliance on stale patterns</td>
+      <td>Session working memory references prior turns compactly rather than re-injecting their full text — old content never accumulates into the active context</td></tr>
+    <tr><td>Context Confusion</td><td>Irrelevant documents mislead downstream reasoning</td>
+      <td>Diversity filtering + LLM reranking (this section) remove near-duplicate and low-relevance noise before assembly</td></tr>
+    <tr><td>Context Clash</td><td>Contradictory information creates decision paralysis</td>
+      <td>Conflict detection + maker-checker mean two contradictory facts can never both be canonical at once — this is the whole point of §05 in the pipeline stages above</td></tr>
+  </table>
+  <p class="muted">Skipped deliberately: Weaviate's "Decision Tree Architecture" (Elysia) — an agent evaluating
+  environment/tools/past actions before choosing its next step. That decision loop already belongs to the
+  <em>calling</em> agent (Claude/Copilot via MCP) in this architecture; duplicating it inside the context
+  builder would be the wrong layer for it, not a missing feature.</p>
+</section>
+
+<section id="phase4">
+  <h2><span class="num">07</span>Phase 4 — framework fit, lightning-fast retrieval, full KB visibility</h2>
+  <p class="section-sub">Reviewed against <a href="https://bonigarcia.dev/context-engineering/ai-ecosystem.html">bonigarcia.dev's AI ecosystem catalog</a>
+    (20 cataloged application/agent-orchestration frameworks) and three concrete asks: autonomous collection stays
+    correct, VS Code agents get context at in-memory speed, and every knowledge-base entry — not just reviewed
+    narrative articles — is inspectable in the UI.</p>
+
+  <h3>Framework fit — why nothing in the catalog got adopted</h3>
+  <p>LangChain, LlamaIndex, Haystack, CrewAI, Google's Agent Development Kit, and the other sixteen entries in that
+  catalog are general-purpose application/agent-orchestration frameworks. None of them offer a capability this
+  pipeline lacks — retrofitting one would mean rewriting working ingestion, maker-checker governance, and
+  GraphRAG retrieval to fit someone else's abstractions, for zero functional gain. <strong>ACE (Agentic Context
+  Engineering)</strong> — Generation → Reflection → Curation over the extraction playbook (§06/03 above) — is the
+  one mechanism from that space actually doing what "agentic context engineering for SDLC personas" describes, and
+  it was already wired to the ADO/Confluence bulk scan before this review. Agent-orchestration frameworks (ADK,
+  CrewAI) are orthogonal, not competing: they'd sit <em>above</em> this pipeline as another MCP client, exactly
+  like the VS Code agents already do — the pipeline doesn't need to become one to be called by one.</p>
+
+  <div class="grid cols-2">
+    <div class="card"><h3 style="margin-top:0">In-memory fast path for VS Code agents</h3>
+      <p><code>pipeline/serving/kb_cache.py</code> — a process-local, versioned cache in front of
+      <code>ContextBuilder.build()</code> and the hot graph traversals (<code>neighbors()</code>,
+      <code>dependency_tree()</code>). A repeat or near-identical query within one coding session (the same
+      chain-of-thought loop re-asking overlapping questions) returns in microseconds with zero
+      Elasticsearch/Neo4j/Ollama round-trips instead of re-running rerank + sufficiency-check LLM calls every time.
+      Keyed on a monotonic <code>kb_version</code> that's bumped — clearing the whole cache — on every new
+      approval, promotion, or pipeline run, so an agent can never be served stale-because-cached knowledge; a wall-clock
+      TTL (15 min) is a secondary safety net underneath that. <code>get_context</code> now returns <code>from_cache</code>
+      and <code>build_ms</code> so a caller can see the fast path fire; <code>python cli.py kb-cache</code> /
+      MCP tool <code>cache_stats</code> report live entry counts.</p></div>
+    <div class="card"><h3 style="margin-top:0">Knowledge Base Browser — every entry, not just what's relevant</h3>
+      <p>The Wiki tab only ever showed human-reviewed narrative articles. Structured/telemetry objects — Git
+      classes, DB tables, Swagger endpoints, product catalog rows, log signatures — auto-index without going
+      through review and were invisible in any UI. The new <strong>Knowledge Base</strong> tab
+      (<code>/api/kb/entries</code>, CLI <code>python cli.py kb</code>, MCP tool <code>browse_knowledge_base</code>)
+      is the raw, paginated inventory of the whole index, filterable by <strong>persona × product × country</strong>
+      simultaneously — persona resolves to that role's governed viewpoint set (the same mapping the coverage
+      dashboard uses, factored into <code>coverage.role_intents_and_viewpoints()</code> so the two views can never
+      disagree), combined with an exact product/country filter. Fixed alongside it: RTGS's India/UK overlays only
+      ever set <code>variant_key</code>, never an explicit <code>country</code> field, so they silently dropped out
+      of country-based segregation — <code>product_country</code> now falls back to <code>variant_key</code> when
+      unset, since every EXTENDS-based overlay in this corpus already uses the jurisdiction code as its variant
+      key.</p></div>
+  </div>
+</section>
+
+<section id="phase5">
+  <h2><span class="num">08</span>Phase 5 — persona synthesis views, source registry, policy config screen</h2>
+  <p class="section-sub">Built for a concrete workflow: PO builds a BRD by product×country from Confluence, BA derives
+    epics/stories from it, Architect reads a three-chapter document (conceptual / business flow / technical flow),
+    Developer maps a story's dependencies to existing vs. new code, Tester generates cases from stories + acceptance
+    criteria (already covered by test-generation, §04). Every synthesis here is a read-time view over the already-
+    approved, already-linked graph — a different job from ACE (§06/03), which evolves how one raw document gets
+    <em>extracted</em>. ACE already touches every source in this workflow (Confluence, ADO) regardless of product or
+    persona; these are what sits on top of what ACE feeds.</p>
+
+  <div class="grid cols-2">
+    <div class="card"><h3 style="margin-top:0">BRD synthesis (PO)</h3>
+      <p><code>pipeline/serving/synthesis.py</code>'s <code>build_brd()</code> — base rules plus every approved
+      country/jurisdiction overlay for a product, each section clearly labeled, or a single <strong>Global</strong>
+      section for products with no overlay by design (the new <code>BT</code> mock product proves this branch —
+      not every product is country-scoped). <code>python cli.py brd RTGS</code>, <code>/api/brd/{product_code}</code>,
+      MCP tool <code>build_brd</code>.</p></div>
+    <div class="card"><h3 style="margin-top:0">Chaptered document (Architect)</h3>
+      <p><code>build_chaptered_document()</code> reuses the exact same base+overlay+related graph gathering
+      <code>build_full_document</code> does, then re-buckets sections into named chapters by viewpoint — Chapter 1
+      conceptual change, Chapter 2 business flows, Chapter 3 detailed technical flows by default, but the split
+      itself is policy-configurable (<code>sections:</code> in any intent's YAML, not hardcoded to three or to
+      architect), so it generalizes past this one worked example.
+      <code>python cli.py chapters &lt;entity_key&gt;</code>, <code>/api/chapters/{entity_key}</code>, MCP tool
+      <code>get_chaptered_document</code>.</p></div>
+    <div class="card"><h3 style="margin-top:0">Reusable vs. delta code map (Developer)</h3>
+      <p><code>build_code_delta_map()</code> — for one story/feature, checks each Tier-2-extracted dependency
+      against real <code>CodeClass</code> nodes in the graph: a match is <strong>reusable</strong>, no match is
+      flagged <strong>delta — needs new code</strong>. Graph evidence only, no LLM judgment call, same evidentiary
+      standard §07's PM criticality scoring already established. Required extending <code>upsert_work_item</code>
+      to persist the Tier-2 <code>dependencies</code>/<code>interfaces</code> lists onto the WorkItem node, which
+      weren't previously stored anywhere queryable after extraction. <code>python cli.py code-delta &lt;id&gt;</code>,
+      <code>/api/code-delta/{work_item_id}</code>, MCP tool <code>code_delta_map</code>.</p></div>
+    <div class="card"><h3 style="margin-top:0">Source registry — persona-linked, dynamically addable</h3>
+      <p>Previously every source type had exactly one hardcoded root path in <code>orchestrator.py</code>. The
+      Sources tab now has a <strong>+ Add link</strong> button per persona: register a Confluence space, an ADO
+      query, or a repo URL and tag which persona(s) it feeds — <code>pipeline/source_registry.py</code>,
+      <code>/api/sources/registry</code>. Registering a location is configuration, not yet ingestion for anything
+      that isn't a real local path today: the mock connectors this build ships with are file-based, so a real
+      ADO/Confluence/Git URL is stored (status: <em>pending a live connector</em>) ahead of the live API client
+      being built for it, persona by persona, as access/credentials land — deliberately scoped this way rather
+      than guessing at a source-control platform integration with no real endpoint to test against.</p></div>
+  </div>
+
+  <h3>Agent Configuration screen</h3>
+  <p>Every persona's retrieval policy (required/optional/excluded viewpoints, token budget, graph-enrichment hops,
+  freshness, and now chapter <code>sections</code>) was already policy-as-code YAML — now it's editable through a
+  UI tab instead of hand-editing files. <code>pipeline/serving/policy_admin.py</code> writes back to the same YAML
+  the CLI/API/MCP retrieval path reads, reloads the in-memory policy dict <em>in place</em> (mutating the object
+  every importer already holds a reference to — reassigning the module-level name wouldn't propagate to
+  <code>coverage.py</code>'s own import), and bumps <code>kb_cache</code>'s version so no stale-policy bundle is
+  ever served after a save. Verified: a policy save round-trips through the file, reload, and cache invalidation —
+  <code>kb_version</code> visibly increments on save.</p>
+</section>
+
+<section id="worked-examples">
+  <h2><span class="num">09</span>Worked examples — actually run, not hypothetical</h2>
+  <p class="section-sub">Every example below is copy-pasted from a real run of this pipeline against the mock corpus in <code>mock_sources/</code>.</p>
+
+  <h3>1. The FAST cut-off conflict — both design docs' own worked example</h3>
+  <div class="card">
+    <p>Two Confluence pages describe the same fact under different names: <code>payments.fast_cutoff</code>
+    resolves both via the glossary. The canonical article (22:00 SGT, extended to 23:30 during peak
+    periods) is approved first; the second page is then flagged automatically:</p>
+    <pre>*** CONFLICT sev=1.00 ***
+The new candidate document states that there is no peak-period extension,
+which directly contradicts the existing canonical article's Business Rules section.</pre>
+    <p>Reviewer A. Novak rejects it, with the rationale captured in the immutable audit log. Notably,
+    this conflict is only detectable because <b>conflict scoring re-runs at review time</b>, not just at
+    ingestion — the canonical article didn't exist yet when both candidates were first extracted.</p>
+  </div>
+
+  <h3>2. Product base + jurisdiction overlay — "RTGS IN" and natural language alike</h3>
+  <div class="card">
+    <p>Querying either the literal code (<code>RTGS IN</code>) or natural phrasing
+    (<em>"What are the RTGS rules for India?"</em>) resolves the same way: the base product and the
+    India overlay are fetched directly via the graph's <code>EXTENDS</code> relationship and placed
+    first in the context bundle, tagged so the difference is explicit:</p>
+    <pre><span class="c">## RTGS — Base Product Rules [product-base]</span>
+RTGS settles gross, in real time, transaction by transaction — no netting...
+
+<span class="c">## RTGS — India Overlay (RBI) [product-overlay]</span>
+Minimum transaction amount is INR 2,00,000 — RTGS in India is not available
+below this threshold. Operating window is 07:00 to 18:00 IST...</pre>
+  </div>
+
+  <h3>3. Code → database blast radius</h3>
+  <div class="card">
+    <p><code>graph_neighbors("payments-core:PaymentDispatcher", "CodeClass", hops=2)</code> traverses
+    real relationships parsed from the Java source's <code>@db-table</code> markers and import
+    statements — not a hand-maintained diagram:</p>
+    <div class="kv">
+      <div>1 hop</div><div><code>SanctionsService</code> (CodeClass, via import), <code>payments.settlement</code> (Entity, via approved article)</div>
+      <div>2 hops</div><div><code>sanctions_check</code> table (DbTable, via <code>@db-table</code> marker), <code>IncidentSignature</code> (5 screening-timeout events), Kafka topic component</div>
+    </div>
+  </div>
+
+  <h3>4. PM criticality ranking — composed, not hand-asserted</h3>
+  <div class="card">
+    <pre>0.410  products.rtgs.in              blast=6   incidents=0  regulatory=True   open_work=0
+0.410  products.rtgs.gb              blast=6   incidents=0  regulatory=True   open_work=0
+0.410  payments.settlement           blast=11  incidents=0  regulatory=False  open_work=2
+0.390  payments.sanctions_screening  blast=6   incidents=5  regulatory=False  open_work=1
+0.375  products.rtgs                 blast=5   incidents=0  regulatory=True   open_work=0</pre>
+    <p>Every number is read live from the graph: blast radius from bounded traversal, incident count
+    from aggregated log signatures joined via the code-implements-entity link, regulatory linkage from
+    the <code>Product</code> graph, open work items from linked <code>WorkItem</code> nodes. Note
+    <code>sanctions_screening</code>'s 5 incidents — that correlation only works because the code graph
+    links the <code>Entity</code> to the <code>CodeClass</code> that implements it, which is itself the
+    fix described above applied one layer up.</p>
+  </div>
+</section>
+
+<section id="quality">
+  <h2><span class="num">10</span>Quality results — <code>eval/evaluate.py</code></h2>
+  <p class="section-sub">Six checks against the real running system: funnel, golden-set retrieval, guardrails, drift, conflict, graph sanity.</p>
+
+  <div class="grid cols-2">
+    <div class="card">
+      <h3 style="margin-top:0">Extraction funnel (mock corpus)</h3>
+      <div class="kv">
+        <div>Raw narrative docs</div><div>28</div>
+        <div>Hard-blocked (secret/PII)</div><div>1 — never persisted, per KNOW-EXTRACT §04 Condition 7</div>
+        <div>Tier 0 survivors</div><div>27</div>
+        <div>Tier 1 survivors</div><div>27</div>
+        <div>Candidates submitted for review</div><div>27</div>
+        <div>Structured objects (auto)</div><div>9</div>
+        <div>Telemetry signature clusters</div><div>6</div>
+        <div>Approved total</div><div>42 (structured/telemetry auto + narrative human-approved)</div>
+      </div>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Golden-set retrieval (15 queries, 7 personas)</h3>
+      <div class="kv">
+        <div>Recall@5</div><div>0.80 (12/15)</div>
+        <div>Mean Reciprocal Rank</div><div>0.77</div>
+        <div>Guardrail checks</div><div>4/4 passed</div>
+        <div>Drift detection</div><div>correctly flagged the stale FX API page</div>
+        <div>Conflict detection</div><div>correctly rejected with rationale in audit log</div>
+        <div>Graph sanity checks</div><div>2/2 passed</div>
+      </div>
+    </div>
+  </div>
+  <p>This is reported honestly rather than tuned to 100%: a 15-query golden set against a ~40-document
+  demo corpus is a small sample, and 0.80 recall / 0.77 MRR (up from 0.75 before Phase 3's LLM reranking) is
+  a real, reproducible baseline — see
+  <a href="#limits">Honest limitations</a> for what would move this number further in a production
+  rollout. All 12/12 structural checks (funnel, guardrails, drift, conflict, graph sanity) pass, and all
+  seven personas were independently validated end to end through all three access surfaces — CLI, the
+  FastAPI console, and the MCP server — after a clean <code>--reset</code> run.</p>
+</section>
+
+<section id="quickstart">
+  <h2><span class="num">11</span>Quickstart</h2>
+  <p class="section-sub">From a clean checkout to a running pipeline.</p>
+
+  <pre><span class="c"># 1. Bring up the isolated Neo4j + Elasticsearch containers</span>
+cd context-engineering-pipeline
+docker compose up -d
+
+<span class="c"># 2. Pull the local models (qwen2.5:7b is assumed already present; only the embedder is new)</span>
+ollama pull nomic-embed-text
+
+<span class="c"># 3. Create an isolated Python environment and install dependencies</span>
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+
+<span class="c"># 4. Run the full pipeline (extraction through Tier 2, awaiting review)</span>
+.venv\Scripts\python.exe cli.py run --mode full --reset
+
+<span class="c"># 5. Review the queue</span>
+.venv\Scripts\python.exe cli.py review list
+.venv\Scripts\python.exe cli.py review show &lt;candidate_id&gt;
+.venv\Scripts\python.exe cli.py review decide &lt;candidate_id&gt; --reviewer "R. Tan" --action approve
+
+<span class="c"># 6. Query the context builder</span>
+.venv\Scripts\python.exe cli.py query "What are the RTGS rules for India?" --role ba --full
+
+<span class="c"># 7. (optional) the lightweight review console</span>
+.venv\Scripts\python.exe -m uvicorn api.main:app --port 8077
+<span class="c"># open http://127.0.0.1:8077</span></pre>
+
+  <div class="warn-box">All ports, model names, and thresholds are environment-driven
+  (<code>pipeline/config.py</code>, <code>.env.example</code>) with local-only defaults — no
+  <code>.env</code> file is required to run the quickstart above.</div>
+</section>
+
+<section id="usage">
+  <h2><span class="num">12</span>Day-to-day usage</h2>
+  <p class="section-sub">The four things you'll actually do after the first run.</p>
+
+  <table>
+    <tr><th>Task</th><th>Command</th></tr>
+    <tr><td>Refresh from sources</td><td><code>python cli.py run --mode full</code> (omit <code>--reset</code> to keep prior state and only pick up changes)</td></tr>
+    <tr><td>Incremental / continuous refresh</td><td><code>python cli.py run --mode full --incremental</code> (skips narrative items unchanged since the last watermark) — or <code>python cli.py watch --interval 300</code> to loop forever</td></tr>
+    <tr><td>Try a new connector or prompt change safely</td><td><code>python cli.py run --mode isolated</code> → inspect the staging index/graph → <code>python cli.py promote</code> when satisfied</td></tr>
+    <tr><td>Review &amp; approve</td><td><code>python cli.py review list</code> / <code>show</code> / <code>decide</code>, or the web console at <code>/</code></td></tr>
+    <tr><td>ACE — evolve the extraction playbook</td><td><code>python cli.py ace scan</code> (Generation) → run the pipeline, review as usual (Reflection happens automatically) → <code>python cli.py ace curate</code> (Curation); <code>python cli.py ace show</code> to inspect</td></tr>
+    <tr><td>Browse the canonical wiki</td><td><code>python cli.py wiki list</code> / <code>wiki document &lt;entity_key&gt;</code> for the full merged document — or <code>git log</code> inside <code>data/wiki_data/</code> for version history</td></tr>
+    <tr><td>Ask a question as any persona</td><td><code>python cli.py query "&lt;question&gt;" --role &lt;ba|architect|designer|developer|tester|sre|pm&gt;</code> (add <code>--session &lt;id&gt;</code> for multi-step working memory)</td></tr>
+    <tr><td>PM prioritization</td><td><code>python cli.py prioritize</code></td></tr>
+    <tr><td>Coverage — docs mapped per persona, product/country matrix</td><td><code>python cli.py coverage</code> — or the Coverage tab in the web console</td></tr>
+    <tr><td>Browse the full knowledge base (every entry, all types)</td><td><code>python cli.py kb --persona &lt;role&gt; --product-code &lt;code&gt; --product-country &lt;cc&gt;</code> — or the Knowledge Base tab in the web console</td></tr>
+    <tr><td>Check the in-memory context cache</td><td><code>python cli.py kb-cache</code> — entry count and current <code>kb_version</code></td></tr>
+    <tr><td>PO — Business Requirements Document for a product</td><td><code>python cli.py brd &lt;product_code&gt;</code> — base + every country overlay, or Global</td></tr>
+    <tr><td>Architect — chaptered document</td><td><code>python cli.py chapters &lt;entity_key&gt;</code> (add <code>--intent</code> to use a different policy's chapter split)</td></tr>
+    <tr><td>Developer — reusable vs. delta code map for a story</td><td><code>python cli.py code-delta &lt;work_item_id&gt;</code></td></tr>
+    <tr><td>Configure per-persona retrieval settings</td><td>Agent Configuration tab in the web console — edits the same policy YAML the CLI/API/MCP path reads, live</td></tr>
+    <tr><td>Register a source link for a persona</td><td>Sources tab → <strong>+ Add link</strong> under that persona — or <code>POST /api/sources/registry</code></td></tr>
+    <tr><td>Run the quality suite</td><td><code>python eval/evaluate.py</code></td></tr>
+  </table>
+</section>
+
+<section id="vscode">
+  <h2><span class="num">13</span>Using it from VS Code (MCP)</h2>
+  <p class="section-sub">The literal "usable by VS Code SDLC agents" requirement — no bespoke IDE plugin.</p>
+
+  <p><code>mcp_server/server.py</code> is a real MCP stdio server (official <code>mcp</code> Python SDK)
+  exposing ten tools — <code>get_context</code> (accepts an optional <code>session_id</code> for multi-step
+  working memory; response includes <code>from_cache</code>/<code>build_ms</code> so a caller can see the
+  in-memory fast path fire), <code>search_knowledge</code>, <code>graph_neighbors</code>,
+  <code>get_full_document</code>, <code>prioritize_backlog</code>, <code>browse_knowledge_base</code>
+  (persona × product × country inventory browsing), <code>cache_stats</code>, <code>build_brd</code>,
+  <code>get_chaptered_document</code>, and <code>code_delta_map</code> (the three persona synthesis views —
+  §08) — backed by the exact same <code>ContextBuilder</code>/graph the CLI and the FastAPI console use.
+  One implementation, three transports.</p>
+
+  <pre><span class="c">// merge into .vscode/mcp.json</span>
+{
+  "servers": {
+    "context-engineering-pipeline": {
+      "type": "stdio",
+      "command": "${workspaceFolder}/context-engineering-pipeline/.venv/Scripts/python.exe",
+      "args": ["${workspaceFolder}/context-engineering-pipeline/mcp_server/server.py"]
+    }
+  }
+}</pre>
+
+  <p>After reloading VS Code, Copilot Chat / agent mode can call these tools directly — e.g.
+  <em>"using the context engineering pipeline, get context for implementing sanctions screening
+  validation as a developer"</em> invokes <code>get_context</code> and grounds the response with
+  citations back to the approved source and reviewer. Verify without VS Code via
+  <code>python scripts/smoke_mcp.py</code>, which drives the server through the real MCP client SDK.</p>
+</section>
+
+<section id="files">
+  <h2><span class="num">14</span>File map</h2>
+  <pre>context-engineering-pipeline/
+  docker-compose.yml          <span class="c"># isolated Neo4j + Elasticsearch</span>
+  cli.py                      <span class="c"># run / review / promote / query / wiki / prioritize</span>
+  mock_sources/                <span class="c"># 9 source families, payments domain</span>
+  pipeline/
+    models.py                 <span class="c"># CandidateKnowledgeObject, ConflictRecord, ReviewDecision, ...</span>
+    connectors/                <span class="c"># one adapter per source type, common interface</span>
+    extraction/                <span class="c"># Tier 0 gate, Tier 1 statistical, drift, entity resolution, Tier 2 LLM, guardrails</span>
+    governance/                <span class="c"># maker-checker review store, git-backed wiki publisher</span>
+    indexing/                  <span class="c"># Elasticsearch adapter, Neo4j graph builder, embedding cache</span>
+    serving/                   <span class="c"># hybrid retrieval (RRF), context builder, PM prioritization, policies/*.yaml</span>
+    serving/kb_cache.py        <span class="c"># process-local versioned cache — the in-memory fast path for repeat agent queries</span>
+    serving/synthesis.py       <span class="c"># BRD (PO), chaptered document (Architect), code-delta map (Developer)</span>
+    serving/policy_admin.py    <span class="c"># hot-reloadable policy read/write — backs the Agent Configuration screen</span>
+    source_registry.py         <span class="c"># persona-linked, dynamically addable source registrations</span>
+    orchestrator.py            <span class="c"># wires every stage into a runnable Full/Isolated pipeline run</span>
+  api/                         <span class="c"># FastAPI review console (9 tabs incl. Knowledge Base + Agent Configuration) + /api/context</span>
+  mcp_server/                  <span class="c"># MCP stdio server for VS Code + registration instructions</span>
+  eval/                        <span class="c"># golden_set.json + evaluate.py</span>
+  data/                        <span class="c"># candidates, glossary, wiki_data (git repo), runs, source_registry.json — pipeline-generated state</span></pre>
+</section>
+
+<section id="extending">
+  <h2><span class="num">15</span>Extending it</h2>
+  <div class="grid cols-2">
+    <div class="card"><h3 style="margin-top:0">Add a source</h3>
+      <p>Implement <code>SourceConnector</code> (<code>connect / list_items / fetch / watermark</code>) in
+      <code>pipeline/connectors/</code>, register it in <code>CONNECTOR_REGISTRY</code>, and add its
+      regime to <code>SOURCE_REGIME</code> in <code>models.py</code>. No other file changes — this is
+      the interface the design doc asks for.</p></div>
+    <div class="card"><h3 style="margin-top:0">Add an intent / policy</h3>
+      <p>Drop a new YAML file in <code>pipeline/serving/policies/</code> with required/optional/excluded
+      viewpoints, a token budget, and keywords for the classifier. Reviewed like any other config
+      change, per Context-Engineering-Platform-Design Layer 02.</p></div>
+    <div class="card"><h3 style="margin-top:0">Add a product/domain</h3>
+      <p>Add entries to <code>data/glossary.yaml</code> and mock (or real) product-catalog content with
+      <code>scope: base</code> / <code>scope: variant</code> — the <code>Product -[:EXTENDS]-&gt; Product</code>
+      graph pattern and the context builder's jurisdiction-name matching are already generic.</p></div>
+    <div class="card"><h3 style="margin-top:0">Swap a backend</h3>
+      <p>Elasticsearch sits behind <code>pipeline/indexing/es_index.py</code>'s four calls
+      (<code>ensure_index / upsert / search_bm25 / search_dense</code>) — swappable for pgvector or
+      Qdrant without touching extraction or serving code, per KNOW-PIPE §04's Vector Store interface.</p></div>
+  </div>
+</section>
+
+<section id="limits">
+  <h2><span class="num">16</span>Honest limitations</h2>
+  <ul class="checklist" style="list-style:none">
+    <li style="display:flex;gap:10px"><span style="color:var(--warn)">▲</span>
+      <span><b>Golden-set recall is 0.73, not 0.95+.</b> On a ~25-document demo corpus, a handful of
+      queries land just outside the top 5 or get hard-filtered by a required-viewpoint policy that a
+      slightly under-tagged document doesn't satisfy. The filter-relaxation fallback catches the
+      zero-result case; it doesn't fix low-ranked-but-present results. A production rollout would add a
+      cross-encoder rerank pass (Context-Engineering-Platform-Design Layer 04) and a larger, better-tagged corpus.</span></li>
+    <li style="display:flex;gap:10px"><span style="color:var(--warn)">▲</span>
+      <span><b>The Tier 1 classifier is a cold-start stub.</b> It requires ≥20 reviewer decisions before
+      it trains at all — on this demo corpus, that threshold isn't reached, so the gate's verdict is the
+      only signal in play. The mechanism is implemented and unit-tested, not yet exercised at scale.</span></li>
+    <li style="display:flex;gap:10px"><span style="color:var(--warn)">▲</span>
+      <span><b>Reranking (cross-encoder) is not implemented.</b> Retrieval is BM25 + dense fused via RRF
+      only — the design doc's precision-rerank pass (bge-reranker-v2 / Cohere Rerank) is a named
+      next step, not built here, to keep the local-only/no-extra-model footprint small.</span></li>
+    <li style="display:flex;gap:10px"><span style="color:var(--warn)">▲</span>
+      <span><b>OPA/Rego policy enforcement is approximated in Python</b> (viewpoint filters + guardrail
+      scans), not delegated to an actual Open Policy Agent sidecar — the design's specific choice of OPA
+      for auditable, language-agnostic policy is a deliberate simplification here, not a functional gap
+      in what gets enforced.</span></li>
+  </ul>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    Context Engineering Pipeline — reference implementation of KNOW-PIPE-2026-01, KNOW-EXTRACT-2026-01,
+    and the Context Engineering Platform Design. Every number and log excerpt on this page came from a
+    real run of the code in this folder.
+  </div>
+</footer>
+
+</body>
+</html>

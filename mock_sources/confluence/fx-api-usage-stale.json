@@ -1,0 +1,14 @@
+{
+  "id": "CONF-1004",
+  "space": "PAYMENTS",
+  "title": "FX Rates API — integration notes",
+  "page_type": "API Spec",
+  "status": "Active",
+  "owner": "S. Idris",
+  "labels": ["fx", "api", "integration"],
+  "version": 3,
+  "superseded_by": null,
+  "created": "2025-01-15",
+  "updated": "2025-09-12",
+  "body_markdown": "# FX Rates API — integration notes\n\n## Purpose\nHow internal services should call the FX Rates API to obtain a quote for currency conversion during settlement.\n\n## Scope\nCovers the quote endpoint only; does not cover historical rate lookups.\n\n## Interfaces\nThe FX Rates API returns quotes via `GET /v1/quote`, synchronous only. Callers should poll if a quote is not immediately available; there is no callback mechanism.\n\n## Errors\nA 503 from the quote endpoint should be retried with exponential backoff, up to 3 attempts.\n\n## Dependencies\nFX Rates API gateway.\n"
+}

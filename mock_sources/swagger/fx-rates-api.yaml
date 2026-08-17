@@ -1,0 +1,77 @@
+openapi: 3.0.3
+info:
+  title: FX Rates API
+  version: "2.0.0"
+  description: >
+    Provides FX quotes for currency conversion during payment settlement.
+    v2 adds async callback mode. v1 is deprecated.
+paths:
+  /v1/quote:
+    get:
+      summary: Get an FX quote (DEPRECATED)
+      deprecated: true
+      description: Deprecated 2026-03-24. Use /v2/quote. Synchronous only, no callback support.
+      parameters:
+        - name: base
+          in: query
+          required: true
+          schema: { type: string }
+        - name: target
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Quote returned
+        "410":
+          description: Gone — retired, use /v2/quote
+  /v2/quote:
+    get:
+      summary: Get an FX quote
+      description: >
+        Returns a quote synchronously, or accepts a callback_url for
+        async delivery when the rate must be sourced from a slower
+        upstream provider.
+      parameters:
+        - name: base
+          in: query
+          required: true
+          schema: { type: string }
+        - name: target
+          in: query
+          required: true
+          schema: { type: string }
+        - name: callback_url
+          in: query
+          required: false
+          schema: { type: string }
+          description: If provided, the quote is delivered async via POST to this URL instead of the response body.
+      responses:
+        "200":
+          description: Quote returned synchronously
+        "202":
+          description: Accepted — quote will be delivered to callback_url
+  /v2/quote/{quoteId}:
+    get:
+      summary: Retrieve a previously issued quote by id
+      parameters:
+        - name: quoteId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Quote found
+        "404":
+          description: Quote not found or expired
+components:
+  schemas:
+    Quote:
+      type: object
+      properties:
+        quoteId: { type: string }
+        base: { type: string }
+        target: { type: string }
+        rate: { type: number }
+        lockedAt: { type: string, format: date-time }
+        expiresAt: { type: string, format: date-time }

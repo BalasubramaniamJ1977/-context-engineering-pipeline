@@ -1,0 +1,19 @@
+{
+  "id": "48350",
+  "type": "Story",
+  "title": "Cards dispute SLA definition",
+  "state": "New",
+  "area_path": "Cards\\Disputes",
+  "owner": "M. Reyes",
+  "tags": ["Cards", "Disputes", "SLA"],
+  "description": "As a cards operations lead, I need a defined SLA for dispute case resolution so that regulatory reporting on dispute handling times is consistent across markets.",
+  "acceptance_criteria": [
+    "Standard dispute cases must be resolved within 10 business days of intake.",
+    "Cases requiring issuer network escalation may extend to 45 calendar days, with the customer notified of the extension.",
+    "SLA breaches must be flagged to the Cards Operations dashboard automatically."
+  ],
+  "linked_feature": null,
+  "superseded_by": null,
+  "created": "2026-07-18",
+  "updated": "2026-07-18"
+}

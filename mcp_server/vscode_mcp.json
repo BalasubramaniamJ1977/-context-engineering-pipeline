@@ -1,0 +1,9 @@
+{
+  "servers": {
+    "context-engineering-pipeline": {
+      "type": "stdio",
+      "command": "${workspaceFolder}/context-engineering-pipeline/.venv/Scripts/python.exe",
+      "args": ["${workspaceFolder}/context-engineering-pipeline/mcp_server/server.py"]
+    }
+  }
+}

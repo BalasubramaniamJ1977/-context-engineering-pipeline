@@ -1,0 +1,21 @@
+2026-08-14T22:01:03Z ERROR ClearingService uetr=UETR-88213 reason=CLEARING_TIMEOUT attempt=1 latency_ms=4102
+2026-08-14T22:03:11Z ERROR ClearingService uetr=UETR-88219 reason=CLEARING_TIMEOUT attempt=1 latency_ms=3980
+2026-08-14T22:07:45Z ERROR SanctionsService uetr=UETR-88220 reason=SCREENING_TIMEOUT latency_ms=201
+2026-08-14T22:08:02Z ERROR ClearingService uetr=UETR-88213 reason=CLEARING_TIMEOUT attempt=2 latency_ms=4200
+2026-08-14T22:12:19Z ERROR SanctionsService uetr=UETR-88231 reason=SCREENING_TIMEOUT latency_ms=195
+2026-08-14T22:15:33Z ERROR ClearingService uetr=UETR-88213 reason=CLEARING_TIMEOUT attempt=3 latency_ms=4310
+2026-08-14T22:15:34Z WARN  PaymentDispatcher uetr=UETR-88213 reason=RETRY_EXHAUSTED escalation=FAST_NETWORK_OPERATOR
+2026-08-14T22:20:07Z ERROR SanctionsService uetr=UETR-88240 reason=SCREENING_TIMEOUT latency_ms=210
+2026-08-14T22:20:08Z WARN  PaymentDispatcher uetr=UETR-88240 reason=ESCALATED_TO_MANUAL_REVIEW
+2026-08-14T22:31:52Z ERROR ClearingService uetr=UETR-88255 reason=FX_QUOTE_EXPIRED attempt=1 latency_ms=850
+2026-08-14T22:31:53Z INFO  PaymentDispatcher uetr=UETR-88255 reason=RETRY_SCHEDULED next_attempt=22:34:53Z
+2026-08-14T23:02:14Z ERROR SanctionsService uetr=UETR-88270 reason=SCREENING_TIMEOUT latency_ms=188
+2026-08-14T23:02:15Z WARN  PaymentDispatcher uetr=UETR-88270 reason=ESCALATED_TO_MANUAL_REVIEW
+2026-08-14T23:10:44Z ERROR ClearingService uetr=UETR-88288 reason=CLEARING_TIMEOUT attempt=1 latency_ms=4050
+2026-08-14T23:14:02Z ERROR ClearingService uetr=UETR-88288 reason=CLEARING_TIMEOUT attempt=2 latency_ms=4188
+2026-08-14T23:17:59Z ERROR ClearingService uetr=UETR-88288 reason=CLEARING_TIMEOUT attempt=3 latency_ms=4400
+2026-08-14T23:18:00Z WARN  PaymentDispatcher uetr=UETR-88288 reason=RETRY_EXHAUSTED escalation=FAST_NETWORK_OPERATOR
+2026-08-14T23:41:12Z ERROR SanctionsService uetr=UETR-88299 reason=SCREENING_TIMEOUT latency_ms=203
+2026-08-14T23:41:13Z WARN  PaymentDispatcher uetr=UETR-88299 reason=ESCALATED_TO_MANUAL_REVIEW
+2026-08-14T23:55:41Z ERROR ClearingService uetr=UETR-88310 reason=FX_QUOTE_EXPIRED attempt=1 latency_ms=910
+2026-08-14T23:55:42Z INFO  PaymentDispatcher uetr=UETR-88310 reason=RETRY_SCHEDULED next_attempt=23:58:42Z

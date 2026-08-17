@@ -1,0 +1,22 @@
+{
+  "schema": "payments",
+  "synced_at": "2026-08-15T02:00:00Z",
+  "tables": [
+    {
+      "name": "payment",
+      "columns": ["uetr", "counterparty_id", "amount_minor_units", "currency", "rail", "status", "created_at"]
+    },
+    {
+      "name": "settlement",
+      "columns": ["uetr", "settled_amount_minor_units", "fx_rate_locked", "fx_quote_id", "settled_at", "clearing_ref"]
+    },
+    {
+      "name": "sanctions_check",
+      "columns": ["uetr", "counterparty_id", "result", "reason_code", "screened_at", "screening_latency_ms"]
+    },
+    {
+      "name": "fx_quote",
+      "columns": ["quote_id", "base_currency", "target_currency", "rate", "locked_at", "expires_at", "source_endpoint"]
+    }
+  ]
+}

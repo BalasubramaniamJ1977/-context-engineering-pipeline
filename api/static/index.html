@@ -1,0 +1,730 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Context Engineering Pipeline</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root {
+    --bg: #0f1420; --panel: #161d2e; --border: #2a3348; --text: #e6e9f0; --muted: #8a93a8;
+    --accent: #5b8cff; --good: #3ecf8e; --warn: #f5a623; --bad: #ff5d5d;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, Segoe UI, sans-serif; background: var(--bg); color: var(--text); }
+  header { padding: 16px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 16px; }
+  header h1 { font-size: 16px; margin: 0; font-weight: 600; }
+  header .sub { color: var(--muted); font-size: 13px; }
+  nav { display: flex; gap: 4px; padding: 0 24px; border-bottom: 1px solid var(--border); }
+  nav button { background: none; border: none; color: var(--muted); padding: 12px 16px; cursor: pointer; font-size: 13px; border-bottom: 2px solid transparent; }
+  nav button.active { color: var(--text); border-bottom-color: var(--accent); }
+  main { padding: 24px; max-width: 1100px; margin: 0 auto; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin-bottom: 12px; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 500; }
+  tr:hover { background: #1c2438; cursor: pointer; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; }
+  .badge.candidate { background: rgba(62,207,142,.15); color: var(--good); }
+  .badge.needs_review { background: rgba(245,166,35,.15); color: var(--warn); }
+  .badge.blocked { background: rgba(255,93,93,.15); color: var(--bad); }
+  .badge.conflict { background: rgba(255,93,93,.15); color: var(--bad); }
+  .badge.drift { background: rgba(245,166,35,.15); color: var(--warn); }
+  button.action { background: var(--accent); color: white; border: none; border-radius: 6px; padding: 8px 14px; cursor: pointer; font-size: 13px; }
+  button.action.reject { background: var(--bad); }
+  button.action.changes { background: var(--warn); }
+  button.action:disabled { opacity: .5; cursor: not-allowed; }
+  input, textarea, select { background: #0c111c; border: 1px solid var(--border); color: var(--text); border-radius: 6px; padding: 8px; font-size: 13px; width: 100%; }
+  select[multiple] { min-height: 110px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  label { font-size: 12px; color: var(--muted); display: block; margin: 10px 0 4px; }
+  pre { white-space: pre-wrap; background: #0c111c; padding: 12px; border-radius: 6px; font-size: 12px; max-height: 400px; overflow: auto; }
+  .muted { color: var(--muted); font-size: 12px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .close-btn { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 18px; }
+  .tree { list-style: none; margin: 0; padding-left: 0; }
+  .tree ul { list-style: none; margin: 4px 0 4px 18px; padding-left: 14px; border-left: 1px dashed var(--border); }
+  .tree li { margin: 3px 0; }
+  .tree .node { display: inline-flex; align-items: center; gap: 8px; padding: 4px 8px; border-radius: 6px; }
+  .tree .node:hover { background: #1c2438; }
+  .tree .node .label-tag { font-size: 10px; padding: 1px 6px; border-radius: 8px; background: rgba(91,140,255,.15); color: var(--accent); }
+  .tree .node .rel-tag { font-size: 10px; color: var(--muted); }
+  .tree .node.root { font-weight: 700; }
+  .family-group { margin-bottom: 22px; }
+  .family-group > .fam-title { font-size: 13px; font-weight: 700; color: var(--accent); margin-bottom: 8px; text-transform: uppercase; letter-spacing: .03em; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Context Engineering Pipeline</h1>
+  <span class="sub">local · isolated · knowledge-pipeline console</span>
+</header>
+<nav id="tabs">
+  <button data-tab="sources" class="active">Sources</button>
+  <button data-tab="runs">Pipeline Runs</button>
+  <button data-tab="review">Review Queue</button>
+  <button data-tab="wiki">Knowledge Wiki</button>
+  <button data-tab="query">Query / Context</button>
+  <button data-tab="prioritize">PM Prioritization</button>
+  <button data-tab="coverage">Coverage</button>
+  <button data-tab="trees">Context Trees</button>
+  <button data-tab="kb">Knowledge Base</button>
+  <button data-tab="config">Agent Configuration</button>
+</nav>
+<main id="main"></main>
+
+<script>
+const $ = (sel, el=document) => el.querySelector(sel);
+const api = (path, opts) => fetch(path, opts).then(async r => {
+  if (!r.ok) {
+    let detail = r.statusText;
+    try { detail = (await r.json()).detail || detail; } catch (e) {}
+    throw new Error(`${r.status} ${path}: ${detail}`);
+  }
+  return r.json();
+});
+let state = { tab: 'sources' };
+
+document.querySelectorAll('#tabs button').forEach(btn => {
+  btn.onclick = () => { state.tab = btn.dataset.tab; render(); };
+});
+
+function setActiveTab() {
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === state.tab));
+}
+
+async function render() {
+  setActiveTab();
+  const main = $('#main');
+  main.innerHTML = '<p class="muted">Loading…</p>';
+  try {
+    if (state.tab === 'sources') return await renderSources(main);
+    if (state.tab === 'runs') return await renderRuns(main);
+    if (state.tab === 'review') return await renderReview(main);
+    if (state.tab === 'wiki') return await renderWiki(main);
+    if (state.tab === 'query') return await renderQuery(main);
+    if (state.tab === 'prioritize') return await renderPrioritize(main);
+    if (state.tab === 'coverage') return await renderCoverage(main);
+    if (state.tab === 'trees') return await renderTrees(main);
+    if (state.tab === 'kb') return await renderKB(main);
+    if (state.tab === 'config') return await renderConfig(main);
+  } catch (err) {
+    main.innerHTML = `<div class="card"><p class="badge blocked">Error</p>
+      <p>${err.message || err}</p>
+      <p class="muted">If this is a 404 on a route that should exist, the API server is probably running
+      stale code — restart it and reload this page.</p>
+      <button class="action" id="retry-tab">Retry</button></div>`;
+    $('#retry-tab').onclick = render;
+  }
+}
+
+async function renderSources(main) {
+  const [sources, registry, meta] = await Promise.all([
+    api('/api/sources'), api('/api/sources/registry'), api('/api/sources/registry/meta'),
+  ]);
+  if (!state.sourcesOpenForm) state.sourcesOpenForm = null;
+
+  const personaCards = meta.personas.map(persona => {
+    const entries = registry.filter(e => (e.target_personas || []).includes(persona));
+    const rows = entries.map(e => `
+      <div class="row" style="padding:6px 0;border-bottom:1px solid var(--border)">
+        <div>
+          <strong>${e.name || '(unnamed)'}</strong> <span class="muted">[${e.source_type}]</span>
+          <div class="muted" style="font-size:11.5px">${e.location}</div>
+          <div class="muted" style="font-size:11px">${e.is_local_path ? '<span class="badge candidate">active</span>' : '<span class="badge needs_review">pending live connector</span>'} ${e.status}</div>
+        </div>
+        <button class="close-btn" data-delete-src="${e.id}" title="Remove">&times;</button>
+      </div>`).join('') || '<p class="muted" style="font-size:12.5px">No links configured for this persona yet.</p>';
+
+    const formOpen = state.sourcesOpenForm === persona;
+    return `<div class="card">
+      <div class="row"><strong>${persona.toUpperCase()}</strong>
+        <button class="action" data-add-for="${persona}" style="padding:4px 12px">${formOpen ? '−' : '+'} Add link</button></div>
+      ${rows}
+      ${formOpen ? `
+        <div style="margin-top:12px;padding-top:12px;border-top:1px dashed var(--border)">
+          <div class="grid2">
+            <div><label>Source type</label>
+              <select id="new-src-type-${persona}">${meta.source_types.map(t => `<option value="${t}">${t}</option>`).join('')}</select>
+            </div>
+            <div><label>Name</label><input id="new-src-name-${persona}" placeholder="e.g. Payments Confluence space"></div>
+          </div>
+          <label>Location (URL or path — real ADO/Confluence links are stored now, wired to a live connector later)</label>
+          <input id="new-src-loc-${persona}" placeholder="https://your-org.atlassian.net/wiki/spaces/PAY or a local path">
+          <label>Notes (optional)</label>
+          <input id="new-src-notes-${persona}" placeholder="e.g. RTGS + TT product space">
+          <div style="margin-top:10px"><button class="action" data-save-for="${persona}">Save link</button></div>
+        </div>` : ''}
+    </div>`;
+  }).join('');
+
+  main.innerHTML = `
+    <div class="card">
+      <h3 style="margin-top:0">Default mock connectors</h3>
+      <table>
+        <tr><th>Source Type</th><th>Items</th><th>Connected</th><th>Root</th></tr>
+        ${sources.map(s => `<tr><td>${s.type}</td><td>${s.item_count ?? '-'}</td><td>${s.connected ? '✓' : (s.error || '✗')}</td><td class="muted">${s.root || ''}</td></tr>`).join('')}
+      </table>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Persona-linked sources</h3>
+      <p class="muted">Configure which links (Confluence spaces, ADO project queries, repo URLs) feed each persona's
+        agent. Registering a link here is configuration, not yet live ingestion for non-local URLs — real
+        ADO/Confluence connectors get wired in persona by persona as access is set up.</p>
+    </div>
+    ${personaCards}`;
+
+  main.querySelectorAll('button[data-add-for]').forEach(btn => {
+    btn.onclick = () => {
+      const persona = btn.dataset.addFor;
+      state.sourcesOpenForm = state.sourcesOpenForm === persona ? null : persona;
+      renderSources(main);
+    };
+  });
+  main.querySelectorAll('button[data-save-for]').forEach(btn => {
+    btn.onclick = async () => {
+      const persona = btn.dataset.saveFor;
+      const payload = {
+        source_type: $(`#new-src-type-${persona}`).value,
+        name: $(`#new-src-name-${persona}`).value,
+        location: $(`#new-src-loc-${persona}`).value,
+        notes: $(`#new-src-notes-${persona}`).value,
+        target_personas: [persona],
+      };
+      if (!payload.location) { alert('Location is required.'); return; }
+      await api('/api/sources/registry', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      state.sourcesOpenForm = null;
+      renderSources(main);
+    };
+  });
+  main.querySelectorAll('button[data-delete-src]').forEach(btn => {
+    btn.onclick = async () => {
+      await api(`/api/sources/registry/${encodeURIComponent(btn.dataset.deleteSrc)}`, { method: 'DELETE' });
+      renderSources(main);
+    };
+  });
+}
+
+async function renderRuns(main) {
+  main.innerHTML = `<div class="card row">
+      <div>
+        <label>Mode</label>
+        <select id="run-mode"><option value="full">Full</option><option value="isolated">Isolated</option></select>
+      </div>
+      <div><label>&nbsp;</label><label><input type="checkbox" id="run-reset" style="width:auto"> reset state</label></div>
+      <div><label>&nbsp;</label><button class="action" id="run-start">Start Run</button></div>
+    </div>
+    <div id="runs-list"></div>`;
+  $('#run-start').onclick = async () => {
+    $('#run-start').disabled = true; $('#run-start').textContent = 'Running…';
+    const mode = $('#run-mode').value, reset = $('#run-reset').checked;
+    await api('/api/runs', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({mode, reset}) });
+    render();
+  };
+  const runs = await api('/api/runs');
+  $('#runs-list').innerHTML = runs.map(r => `<div class="card">
+    <div class="row"><strong>${r.id}</strong><span class="badge candidate">${r.status}</span></div>
+    <div class="muted">mode=${r.mode} started=${r.started_at}</div>
+    <pre>${JSON.stringify(r.funnel, null, 2)}</pre>
+  </div>`).join('') || '<p class="muted">No runs yet.</p>';
+}
+
+async function renderReview(main) {
+  const items = await api('/api/review');
+  main.innerHTML = `<div class="card"><table id="review-table">
+    <tr><th>Title</th><th>Source</th><th>Gate</th><th>Entity</th><th>Flags</th></tr>
+    ${items.map(i => `<tr data-id="${i.id}">
+      <td>${i.title}</td><td>${i.source_type}</td>
+      <td><span class="badge ${i.gate_verdict}">${i.gate_verdict}</span></td>
+      <td class="muted">${i.entity_key || ''}</td>
+      <td>${i.conflict_severity ? `<span class="badge conflict">conflict ${i.conflict_severity.toFixed(2)}</span>` : ''}
+          ${i.drift_flag ? '<span class="badge drift">drift</span>' : ''}</td>
+    </tr>`).join('')}
+  </table></div><div id="review-detail"></div>`;
+  if (!items.length) $('#main').insertAdjacentHTML('beforeend', '<p class="muted">Review queue is empty.</p>');
+  document.querySelectorAll('#review-table tr[data-id]').forEach(tr => {
+    tr.onclick = () => renderReviewDetail(tr.dataset.id);
+  });
+}
+
+async function renderReviewDetail(id) {
+  const d = await api(`/api/review/${id}`);
+  const c = d.candidate;
+  const conflictHtml = d.conflict ? `<div class="card">
+      <strong>Conflict — severity ${d.conflict.severity.toFixed(2)}</strong>
+      <p>${d.conflict.rationale}</p>
+      ${d.canonical ? `<label>Canonical (current)</label><pre>${escapeHtml(d.canonical.body.slice(0,800))}</pre>` : ''}
+    </div>` : '';
+  $('#review-detail').innerHTML = `<div class="card">
+    <div class="row"><h3>${c.title}</h3><button class="close-btn" onclick="document.getElementById('review-detail').innerHTML=''">✕</button></div>
+    <p class="muted">entity=${c.canonical_entity_key || '-'} (${c.entity_match_method || '-'}) · gate=${c.gate_verdict} · relevance=${(c.relevance_score||0).toFixed(2)}</p>
+    <p>${c.summary || ''}</p>
+    ${conflictHtml}
+    <label>Candidate body</label>
+    <pre>${escapeHtml(c.body.slice(0,1200))}</pre>
+    <div class="grid2">
+      <div><label>Reviewer (named human)</label><input id="reviewer-name" placeholder="e.g. R. Tan"></div>
+      <div><label>Note</label><input id="reviewer-note" placeholder="optional"></div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button class="action" onclick="decide('${id}','approve')">Approve</button>
+      <button class="action changes" onclick="decide('${id}','request_changes')">Request Changes</button>
+      <button class="action reject" onclick="decide('${id}','reject')">Reject</button>
+    </div>
+  </div>`;
+}
+
+async function decide(id, action) {
+  const reviewer = $('#reviewer-name').value.trim();
+  const note = $('#reviewer-note').value.trim();
+  if (!reviewer) { alert('Reviewer identity is required — the pipeline is always the Maker, a named human is always the Checker.'); return; }
+  const resp = await fetch(`/api/review/${id}/decide`, {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ reviewer, action, note }),
+  });
+  if (!resp.ok) { alert((await resp.json()).detail); return; }
+  renderReview($('#main'));
+}
+
+async function renderWiki(main) {
+  const articles = await api('/api/wiki');
+  main.innerHTML = `<div class="card"><table id="wiki-table">
+    <tr><th>Entity Key</th><th>Title</th><th>Version</th><th>Approved By</th><th></th></tr>
+    ${articles.map(a => `<tr data-key="${a.entity_key}"><td>${a.entity_key}</td><td>${a.title}</td><td>v${a.version}</td><td>${a.approved_by}</td>
+      <td><button class="action" data-doc="${a.entity_key}" style="padding:4px 10px;font-size:11px">Full Document</button></td></tr>`).join('')}
+  </table></div><div id="wiki-doc"></div>` || '<p class="muted">Wiki is empty — nothing approved yet.</p>';
+  document.querySelectorAll('#wiki-table button[data-doc]').forEach(btn => {
+    btn.onclick = () => renderFullDocument(btn.dataset.doc);
+  });
+}
+
+async function renderFullDocument(entityKey) {
+  const target = document.getElementById('wiki-doc');
+  target.innerHTML = '<p class="muted">Loading full document…</p>';
+  const resp = await fetch(`/api/document/${encodeURIComponent(entityKey)}`);
+  if (!resp.ok) { target.innerHTML = '<p class="muted">No document found.</p>'; return; }
+  const doc = await resp.json();
+  target.innerHTML = `<div class="card">
+    <div class="row"><h3>Full document — ${doc.root_entity_key}</h3><button class="close-btn" onclick="document.getElementById('wiki-doc').innerHTML=''">✕</button></div>
+    <p class="muted">${doc.sections.length} section(s): base + everything that extends or relates to it, merged into one document.</p>
+    ${doc.sections.map(s => `<div class="card" style="background:#0f1626">
+        <div class="row"><strong>${s.title}</strong>
+          <span class="badge ${s.role === 'base' ? 'candidate' : 'needs_review'}">${s.role}${s.relationship ? ' via ' + s.relationship : ''}</span>
+        </div>
+        <p class="muted">v${s.version} · approved by ${s.approved_by}</p>
+        <pre>${escapeHtml(s.body.slice(0, 1500))}</pre>
+      </div>`).join('')}
+  </div>`;
+}
+
+async function renderQuery(main) {
+  main.innerHTML = `<div class="card">
+    <label>Query</label><input id="q-text" value="What are the RTGS rules for India?">
+    <div class="grid2">
+      <div><label>Agent role</label>
+        <select id="q-role">
+          <option value="ba">BA</option><option value="architect">Architect</option>
+          <option value="designer">Designer</option><option value="developer" selected>Developer</option>
+          <option value="tester">Tester</option><option value="sre">SRE</option><option value="pm">PM</option>
+        </select>
+      </div>
+      <div><label>Intent (optional)</label><input id="q-intent" placeholder="auto-classified if blank"></div>
+    </div>
+    <div style="margin-top:12px"><button class="action" id="q-go">Get Context</button></div>
+  </div><div id="q-result"></div>`;
+  $('#q-go').onclick = async () => {
+    $('#q-result').innerHTML = '<p class="muted">Building context…</p>';
+    const body = { query: $('#q-text').value, agent_role: $('#q-role').value, intent: $('#q-intent').value || null };
+    const bundle = await api('/api/context', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) });
+    $('#q-result').innerHTML = `<div class="card">
+      <p>intent=<strong>${bundle.intent}</strong> (confidence ${bundle.intent_confidence.toFixed(2)}) ·
+         tokens ${bundle.tokens_used}/${bundle.token_budget} · guardrail_clean=${bundle.guardrail_clean}</p>
+      ${bundle.items.map(i => `<div class="card">
+        <div class="row"><strong>${i.title}</strong><span class="badge candidate">${i.tag}</span></div>
+        <p class="muted">source=${i.source_type} score=${i.score.toFixed(3)} viewpoints=${i.viewpoints.join(',')}</p>
+      </div>`).join('')}
+      ${bundle.graph_notes.length ? `<label>Graph enrichment</label><pre>${bundle.graph_notes.join('\\n')}</pre>` : ''}
+    </div>`;
+  };
+}
+
+async function renderPrioritize(main) {
+  const ranked = await api('/api/prioritize');
+  main.innerHTML = `<div class="card"><table>
+    <tr><th>Score</th><th>Entity</th><th>Blast Radius</th><th>Incidents</th><th>Regulatory</th><th>Open Work</th></tr>
+    ${ranked.map(r => `<tr><td>${r.score.toFixed(3)}</td><td>${r.label}</td><td>${r.blast_radius}</td><td>${r.incident_count_30d}</td><td>${r.regulatory_linked ? '✓' : ''}</td><td>${r.open_work_items}</td></tr>`).join('')}
+  </table></div>`;
+}
+
+async function renderCoverage(main) {
+  main.innerHTML = '<p class="muted">Loading coverage…</p>';
+  const [personas, products, capabilities] = await Promise.all([
+    api('/api/coverage/personas'), api('/api/coverage/products'), api('/api/coverage/capabilities'),
+  ]);
+
+  const personaCards = personas.map(p => {
+    const bySource = Object.entries(p.by_source_type).map(([k, v]) => `${k}=${v}`).join(', ');
+    return `<div class="card">
+      <div class="row"><strong>${p.role.toUpperCase()}</strong><span class="badge candidate">${p.document_count} documents mapped</span></div>
+      <p class="muted">intents: ${p.intents.join(', ') || '—'}</p>
+      <p class="muted">viewpoints: ${p.viewpoints.join(', ') || '—'}</p>
+      ${bySource ? `<p class="muted">by source: ${bySource}</p>` : ''}
+    </div>`;
+  }).join('');
+
+  const productRows = products.map(entry => {
+    const baseCell = entry.base
+      ? `v${entry.base.version} · ${entry.base.approved_by}`
+      : `<span class="badge blocked">missing</span>`;
+    const variantRows = entry.variants.length
+      ? entry.variants.map(v => `<tr><td></td><td class="muted">↳ ${v.variant_key}</td><td>${v.title || ''}</td><td>v${v.version}</td><td>${v.approved_by}</td></tr>`).join('')
+      : `<tr><td></td><td class="muted" colspan="4">no country/jurisdiction overlays approved yet</td></tr>`;
+    return `<tr><td><strong>${entry.code}</strong></td><td>base</td><td>${entry.domain}</td><td colspan="2">${baseCell}</td></tr>${variantRows}`;
+  }).join('');
+
+  main.innerHTML = `
+    <div class="card">
+      <h3 style="margin-top:0">Per-persona document mapping</h3>
+      <p class="muted">How many currently-indexed documents each persona's policies can actually retrieve from — computed live from Elasticsearch, not a separately maintained count.</p>
+    </div>
+    <div class="persona-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-bottom:24px">${personaCards}</div>
+
+    <div class="card">
+      <h3 style="margin-top:0">Product / country (jurisdiction) coverage</h3>
+      <p class="muted">Every governed base product and its approved jurisdiction overlays — read from the <code>Product -[:EXTENDS]-&gt; Product</code> graph.</p>
+      <table>
+        <tr><th>Code</th><th>Scope</th><th>Domain</th><th colspan="2">Status</th></tr>
+        ${productRows || '<tr><td colspan="5" class="muted">No products approved yet.</td></tr>'}
+      </table>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">Product Capability Matrix</h3>
+      <p class="muted">Product line &times; country &times; sub-payment-type, split by direction — <strong>outward</strong>
+        (customer/channel-initiated) vs. <strong>inward</strong> (regulator/external-bank-initiated). A small
+        representative sample proving the pattern (RTGS, the Instant Payments family, ACH, cross-border TT, VAS)
+        &mdash; scaling to more countries/product lines is adding mock source files, not code.</p>
+      <table>
+        <tr><th>Family</th><th>Product Line</th><th>Country</th><th>Outward capabilities</th><th>Inward capabilities</th></tr>
+        ${capabilities.map(row => `<tr>
+          <td class="muted">${row.family}</td>
+          <td><strong>${row.product_line}</strong></td>
+          <td>${row.country}</td>
+          <td>${row.outward.length ? row.outward.map(s => `<span class="badge candidate">${s}</span>`).join(' ') : '<span class="muted">none</span>'}</td>
+          <td>${row.inward.length ? row.inward.map(s => `<span class="badge needs_review">${s}</span>`).join(' ') : '<span class="muted">none</span>'}</td>
+        </tr>`).join('') || '<tr><td colspan="5" class="muted">No capabilities approved yet.</td></tr>'}
+      </table>
+    </div>`;
+}
+
+function renderTreeNode(node, isRoot) {
+  if (!node) return '';
+  const rootClass = isRoot ? ' root' : '';
+  const relTag = node.relationship ? `<span class="rel-tag">${node.relationship}</span>` : '';
+  const cycleTag = node.cycle ? '<span class="rel-tag">(cycle)</span>' : '';
+  const children = (node.children || []);
+  return `<li>
+    <div class="node${rootClass}"><span class="label-tag">${node.label}</span> ${node.name}${relTag}${cycleTag}</div>
+    ${children.length ? `<ul>${children.map(c => renderTreeNode(c, false)).join('')}</ul>` : ''}
+  </li>`;
+}
+
+async function renderTrees(main) {
+  main.innerHTML = '<p class="muted">Loading…</p>';
+  const [products, roots] = await Promise.all([
+    api('/api/coverage/products'), api('/api/graph/roots'),
+  ]);
+
+  // group product codes by family for the nested product tree
+  const byFamily = {};
+  for (const entry of products) {
+    (byFamily[entry.family] = byFamily[entry.family] || []).push(entry);
+  }
+  const familyHtml = Object.entries(byFamily).map(([family, entries]) => `
+    <div class="family-group">
+      <div class="fam-title">${family}</div>
+      <ul class="tree">
+        ${entries.map(entry => {
+          const baseLabel = entry.base ? `${entry.base.title} (v${entry.base.version}, ${entry.base.approved_by})` : `${entry.code} — base not yet approved`;
+          const variantItems = entry.variants.map(v =>
+            `<li><div class="node"><span class="label-tag">Product</span> ${v.title || v.variant_key} <span class="rel-tag">EXTENDS</span></div></li>`
+          ).join('');
+          return `<li>
+            <div class="node root"><span class="label-tag">${entry.code}</span> ${baseLabel}</div>
+            ${variantItems ? `<ul>${variantItems}</ul>` : '<ul><li class="muted" style="padding-left:8px">no overlays approved yet</li></ul>'}
+          </li>`;
+        }).join('')}
+      </ul>
+    </div>`).join('') || '<p class="muted">No products approved yet.</p>';
+
+  const rootOptions = Object.entries(roots).flatMap(([label, keys]) =>
+    keys.map(k => `<option value="${label}|||${k}">${label}: ${k}</option>`)
+  ).join('');
+
+  main.innerHTML = `
+    <div class="card">
+      <h3 style="margin-top:0">Product family trees</h3>
+      <p class="muted">Base products grouped by family, with approved country/jurisdiction overlays nested beneath — read live from the <code>Product</code> graph.</p>
+      ${familyHtml}
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">Dependency / context tree explorer</h3>
+      <p class="muted">Pick any node and walk its outbound relationships as a real tree (DEPENDS_ON, READS_WRITES, EXTENDS, FLOWS_TO, IMPLEMENTED_BY, ABOUT...), not a flat blast-radius list.</p>
+      <div class="grid2">
+        <div><label>Root node</label><select id="tree-root">${rootOptions}</select></div>
+        <div><label>Depth</label><select id="tree-depth"><option>1</option><option>2</option><option selected>3</option><option>4</option></select></div>
+      </div>
+      <div style="margin-top:12px"><button class="action" id="tree-go">Build Tree</button></div>
+      <div id="tree-result" style="margin-top:16px"></div>
+    </div>`;
+
+  $('#tree-go').onclick = async () => {
+    const [label, key] = $('#tree-root').value.split('|||');
+    const depth = $('#tree-depth').value;
+    $('#tree-result').innerHTML = '<p class="muted">Building…</p>';
+    const tree = await api(`/api/graph/tree?label=${encodeURIComponent(label)}&key=${encodeURIComponent(key)}&depth=${depth}`);
+    $('#tree-result').innerHTML = `<ul class="tree">${renderTreeNode(tree, true)}</ul>`;
+  };
+}
+
+const PERSONAS = ['ba', 'architect', 'designer', 'developer', 'tester', 'sre', 'pm'];
+if (!state.kb) state.kb = { persona: '', product_code: '', product_country: '', source_type: '', text: '', page: 0, page_size: 20 };
+
+function kbQueryString() {
+  const f = state.kb;
+  const params = new URLSearchParams({ page: f.page, page_size: f.page_size });
+  if (f.persona) params.set('persona', f.persona);
+  if (f.product_code) params.set('product_code', f.product_code);
+  if (f.product_country) params.set('product_country', f.product_country);
+  if (f.source_type) params.set('source_type', f.source_type);
+  if (f.text) params.set('text', f.text);
+  return params.toString();
+}
+
+async function renderKB(main) {
+  main.innerHTML = '<p class="muted">Loading knowledge base…</p>';
+  const [facets, cacheStats] = await Promise.all([
+    api('/api/kb/entries?page_size=1'), api('/api/kb/cache-stats'),
+  ]);
+  const productCodes = (facets.facets.by_product_code || []).map(b => b.value);
+  const countries = (facets.facets.by_product_country || []).map(b => b.value);
+  const sourceTypes = (facets.facets.by_source_type || []).map(b => b.value);
+
+  const opt = (val, label, current) => `<option value="${val}"${val === current ? ' selected' : ''}>${label}</option>`;
+
+  main.innerHTML = `
+    <div class="card">
+      <h3 style="margin-top:0">Knowledge Base — every entry</h3>
+      <p class="muted">The full inventory: human-reviewed narrative articles <em>and</em> auto-indexed structured/telemetry
+        objects (Git classes, DB tables, Swagger endpoints, product catalog, log signatures) that never go through review
+        and are otherwise invisible in the Wiki tab. Segregable by persona &times; product &times; country at once.</p>
+      <p class="muted">in-memory context cache: <strong>${cacheStats.entries}</strong> cached bundle(s) · kb_version ${cacheStats.kb_version}
+        (cleared automatically on every new approval or promotion)</p>
+      <div class="grid2">
+        <div>
+          <label>Persona</label>
+          <select id="kb-persona">${opt('', 'All personas', state.kb.persona)}${PERSONAS.map(p => opt(p, p.toUpperCase(), state.kb.persona)).join('')}</select>
+        </div>
+        <div>
+          <label>Source type</label>
+          <select id="kb-source">${opt('', 'All source types', state.kb.source_type)}${sourceTypes.map(s => opt(s, s, state.kb.source_type)).join('')}</select>
+        </div>
+        <div>
+          <label>Product</label>
+          <select id="kb-product">${opt('', 'All products', state.kb.product_code)}${productCodes.map(c => opt(c, c, state.kb.product_code)).join('')}</select>
+        </div>
+        <div>
+          <label>Country</label>
+          <select id="kb-country">${opt('', 'All countries', state.kb.product_country)}${countries.map(c => opt(c, c, state.kb.product_country)).join('')}</select>
+        </div>
+      </div>
+      <label>Text search</label>
+      <input id="kb-text" value="${state.kb.text || ''}" placeholder="e.g. sanctions screening">
+      <div style="margin-top:12px"><button class="action" id="kb-go">Apply filters</button></div>
+    </div>
+    <div id="kb-results"><p class="muted">Loading…</p></div>
+    <div id="kb-detail"></div>`;
+
+  $('#kb-go').onclick = () => {
+    state.kb.persona = $('#kb-persona').value;
+    state.kb.source_type = $('#kb-source').value;
+    state.kb.product_code = $('#kb-product').value;
+    state.kb.product_country = $('#kb-country').value;
+    state.kb.text = $('#kb-text').value;
+    state.kb.page = 0;
+    loadKBResults();
+  };
+
+  await loadKBResults();
+}
+
+async function loadKBResults() {
+  const results = $('#kb-results');
+  results.innerHTML = '<p class="muted">Loading…</p>';
+  let data;
+  try {
+    data = await api('/api/kb/entries?' + kbQueryString());
+  } catch (err) {
+    results.innerHTML = `<div class="card"><p class="badge blocked">Error</p><p>${err.message || err}</p></div>`;
+    return;
+  }
+  const from = data.page * data.page_size + 1;
+  const to = Math.min(data.total, (data.page + 1) * data.page_size);
+  const rows = data.items.map(item => `
+    <tr data-id="${item.id}">
+      <td><strong>${item.title || '(untitled)'}</strong></td>
+      <td><span class="badge candidate">${item.source_type || '—'}</span></td>
+      <td class="muted">${item.doc_type || '—'}</td>
+      <td class="muted">${item.product_code || '—'}${item.product_country ? ' / ' + item.product_country : ''}</td>
+      <td class="muted">${(item.viewpoints || []).join(', ') || '—'}</td>
+      <td class="muted">v${item.version || 1}</td>
+    </tr>`).join('');
+
+  results.innerHTML = `
+    <div class="card">
+      <div class="row">
+        <span class="muted">${data.total} entr${data.total === 1 ? 'y' : 'ies'}${data.persona_viewpoints && data.persona_viewpoints.length ? ' · persona viewpoints: ' + data.persona_viewpoints.join(', ') : ''}</span>
+        <span class="muted">${data.total ? `${from}–${to} of ${data.total}` : ''}</span>
+      </div>
+      <table>
+        <tr><th>Title</th><th>Source</th><th>Doc type</th><th>Product / Country</th><th>Viewpoints</th><th>Ver</th></tr>
+        ${rows || '<tr><td colspan="6" class="muted">No entries match these filters.</td></tr>'}
+      </table>
+      <div class="row" style="margin-top:12px">
+        <button class="action" id="kb-prev" ${data.page === 0 ? 'disabled' : ''}>&larr; Prev</button>
+        <button class="action" id="kb-next" ${to >= data.total ? 'disabled' : ''}>Next &rarr;</button>
+      </div>
+    </div>`;
+
+  results.querySelectorAll('tr[data-id]').forEach(tr => {
+    tr.onclick = () => renderKBDetail(tr.dataset.id);
+  });
+  const prev = $('#kb-prev'), next = $('#kb-next');
+  if (prev) prev.onclick = () => { state.kb.page = Math.max(0, state.kb.page - 1); loadKBResults(); };
+  if (next) next.onclick = () => { state.kb.page += 1; loadKBResults(); };
+}
+
+async function renderKBDetail(id) {
+  const detail = $('#kb-detail');
+  detail.innerHTML = '<p class="muted">Loading entry…</p>';
+  const doc = await api(`/api/kb/entries/${encodeURIComponent(id)}`);
+  detail.innerHTML = `
+    <div class="card">
+      <div class="row"><h3 style="margin:0">${doc.title || '(untitled)'}</h3><button class="close-btn" id="kb-detail-close">&times;</button></div>
+      <p class="muted">${doc.source_type || ''} ${doc.doc_type ? '· ' + doc.doc_type : ''} ${doc.entity_key ? '· entity: ' + doc.entity_key : ''}</p>
+      <p class="muted">product: ${doc.product_code || '—'} ${doc.product_country ? '(' + doc.product_country + ')' : ''} ${doc.product_family ? '· family: ' + doc.product_family : ''}</p>
+      <p class="muted">viewpoints: ${(doc.viewpoints || []).join(', ') || '—'} · approved by ${doc.approved_by || 'n/a'} · v${doc.version || 1}</p>
+      ${doc.summary ? `<p>${escapeHtml(doc.summary)}</p>` : ''}
+      <pre>${escapeHtml(doc.body || '(no body indexed)')}</pre>
+    </div>`;
+  $('#kb-detail-close').onclick = () => { detail.innerHTML = ''; };
+}
+
+function multiSelect(id, options, selected) {
+  const opts = options.map(o => `<option value="${o}"${(selected || []).includes(o) ? ' selected' : ''}>${o}</option>`).join('');
+  return `<select id="${id}" multiple size="6">${opts}</select>`;
+}
+
+function sectionsToText(sections) {
+  return (sections || []).map(s => `${s.name}: ${(s.viewpoints || []).join(', ')}`).join('\n');
+}
+
+function textToSections(text) {
+  return text.split('\n').map(line => line.trim()).filter(Boolean).map(line => {
+    const [name, rest] = line.split(':');
+    return { name: (name || '').trim(), viewpoints: (rest || '').split(',').map(v => v.trim()).filter(Boolean) };
+  });
+}
+
+async function renderConfig(main) {
+  main.innerHTML = '<p class="muted">Loading agent configuration…</p>';
+  const [meta, policies] = await Promise.all([api('/api/config/meta'), api('/api/config/policies')]);
+  if (!state.config) state.config = { persona: meta.roles[0] };
+
+  const personaOptions = meta.roles.map(r => `<option value="${r}"${r === state.config.persona ? ' selected' : ''}>${r.toUpperCase()}</option>`).join('');
+  const relevant = policies.filter(p => (p.primary_roles || []).includes(state.config.persona));
+
+  const cards = relevant.map(p => `
+    <div class="card" data-intent="${p.intent}">
+      <div class="row"><h3 style="margin:0">${p.intent}</h3><span class="muted">primary_roles: ${(p.primary_roles || []).join(', ')}</span></div>
+      <p class="muted">keywords: ${(p.keywords || []).join(', ') || '—'}</p>
+      <div class="grid3">
+        <div><label>Required viewpoints</label>${multiSelect('req-' + p.intent, meta.viewpoints, p.sources && p.sources.required_viewpoints)}</div>
+        <div><label>Optional viewpoints</label>${multiSelect('opt-' + p.intent, meta.viewpoints, p.sources && p.sources.optional_viewpoints)}</div>
+        <div><label>Excluded viewpoints</label>${multiSelect('exc-' + p.intent, meta.viewpoints, p.sources && p.sources.excluded_viewpoints)}</div>
+      </div>
+      <div class="grid3" style="margin-top:12px">
+        <div><label>Max tokens</label><input type="number" id="tok-${p.intent}" value="${(p.budget || {}).max_tokens ?? 6000}"></div>
+        <div><label>Graph enrichment hops</label><input type="number" id="hops-${p.intent}" value="${(p.graph_enrichment || {}).hops ?? 2}"></div>
+        <div><label>Freshness (max age, days)</label><input type="number" id="fresh-${p.intent}" value="${(p.freshness || {}).max_age_days ?? 180}"></div>
+      </div>
+      <label>Graph enrichment enabled</label>
+      <select id="genabled-${p.intent}">
+        <option value="true"${(p.graph_enrichment || {}).enabled !== false ? ' selected' : ''}>true</option>
+        <option value="false"${(p.graph_enrichment || {}).enabled === false ? ' selected' : ''}>false</option>
+      </select>
+      <label>Chapters / sections (optional — one per line: "Chapter name: viewpoint1, viewpoint2") — used by the chaptered-document view</label>
+      <textarea id="sections-${p.intent}" rows="3">${sectionsToText(p.sections)}</textarea>
+      <div style="margin-top:12px">
+        <button class="action" data-save="${p.intent}">Save</button>
+        <span class="muted" id="saved-${p.intent}"></span>
+      </div>
+    </div>`).join('') || '<p class="muted">No intents have this persona as a primary role.</p>';
+
+  main.innerHTML = `
+    <div class="card">
+      <h3 style="margin-top:0">Agent Configuration</h3>
+      <p class="muted">Per-persona context-retrieval settings — the same policy-as-code YAML the CLI/API/MCP retrieval
+        path reads, editable here without touching a file or restarting the server. Saving invalidates the in-memory
+        context cache immediately, so the next query from any agent reflects the change.</p>
+      <label>Persona</label>
+      <select id="config-persona">${personaOptions}</select>
+    </div>
+    <div id="config-cards">${cards}</div>`;
+
+  $('#config-persona').onchange = () => { state.config.persona = $('#config-persona').value; renderConfig(main); };
+
+  main.querySelectorAll('button[data-save]').forEach(btn => {
+    btn.onclick = async () => {
+      const intent = btn.dataset.save;
+      const current = relevant.find(p => p.intent === intent);
+      const getSelected = sel => Array.from(sel.selectedOptions).map(o => o.value);
+      const payload = {
+        ...current,
+        sources: {
+          required_viewpoints: getSelected($('#req-' + intent)),
+          optional_viewpoints: getSelected($('#opt-' + intent)),
+          excluded_viewpoints: getSelected($('#exc-' + intent)),
+        },
+        budget: { ...current.budget, max_tokens: Number($('#tok-' + intent).value) },
+        graph_enrichment: {
+          enabled: $('#genabled-' + intent).value === 'true',
+          hops: Number($('#hops-' + intent).value),
+        },
+        freshness: { ...current.freshness, max_age_days: Number($('#fresh-' + intent).value) },
+      };
+      const sectionsText = $('#sections-' + intent).value.trim();
+      if (sectionsText) payload.sections = textToSections(sectionsText);
+      else delete payload.sections;
+
+      const status = $('#saved-' + intent);
+      status.textContent = 'Saving…';
+      try {
+        await api(`/api/config/policies/${encodeURIComponent(intent)}`, {
+          method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
+        });
+        status.textContent = 'Saved — cache invalidated.';
+      } catch (err) {
+        status.textContent = 'Error: ' + (err.message || err);
+      }
+    };
+  });
+}
+
+function escapeHtml(s) { return s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+
+render();
+</script>
+</body>
+</html>

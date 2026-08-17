@@ -1,0 +1,24 @@
+{
+  "id": "PROD-FAST-SG",
+  "title": "FAST — Singapore (Instant Payment Rail)",
+  "domain": "payments",
+  "family": "Instant Retail Payments",
+  "product_code": "FAST-SG",
+  "scope": "base",
+  "variant_key": null,
+  "country": "SG",
+  "base_product_id": null,
+  "capabilities": [
+    {"sub_type": "Instant Credit Transfer", "direction": "outward"},
+    {"sub_type": "Instant Credit Transfer", "direction": "inward"}
+  ],
+  "page_type": "Product Rule Base",
+  "status": "Active",
+  "owner": "R. Tan",
+  "labels": ["product", "fast", "singapore", "instant-payments", "approved"],
+  "version": 2,
+  "superseded_by": null,
+  "created": "2024-06-01",
+  "updated": "2026-06-20",
+  "body_markdown": "# FAST — Singapore (Instant Payment Rail)\n\n## Purpose\nProduct-catalog entry for Singapore's FAST (Fast And Secure Transfers) scheme — the same real-world rail described operationally in the Payments architecture and business-rule articles elsewhere in this knowledge base (cut-off handling, sanctions screening). This entry exists so FAST is discoverable alongside the other national instant-payment schemes in the same family, not to duplicate that content.\n\n## Scope\nApplies to retail instant transfers between participating Singapore banks and e-wallets via FAST.\n\n## Business Rules\n- Real-time, irrevocable credit to the beneficiary account, settled via MAS's FAST infrastructure.\n- Same-day cut-off and peak-period handling are defined in the FAST Payment cut-off & peak handling article — this entry does not restate them.\n\n## Dependencies\nPaymentDispatcher, SanctionsService, the payments.settlement Kafka topic.\n\n## Glossary\nFAST — Fast And Secure Transfers, Singapore's national instant retail payment scheme, operated under MAS.\n"
+}

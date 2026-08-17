@@ -1,0 +1,12 @@
+fastapi
+uvicorn[standard]
+pydantic>=2
+requests
+PyYAML
+numpy
+scikit-learn
+GitPython
+neo4j>=5.24
+elasticsearch>=8.11,<9
+mcp
+python-multipart

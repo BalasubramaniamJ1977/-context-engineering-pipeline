@@ -1,0 +1,15 @@
+{
+  "id": "4001",
+  "type": "Epic",
+  "title": "Singapore FAST Enhancement Program",
+  "state": "Active",
+  "area_path": "Payments\\Singapore\\FAST",
+  "owner": "R. Tan",
+  "tags": ["FAST", "Singapore", "Payments", "2026-H2"],
+  "description": "Modernise the Singapore FAST real-time payment rail integration: extend cut-off handling for peak periods, migrate the FX rates dependency to v2 (async callback support), and add sanctions screening at intake rather than post-settlement. Supersedes the 2024 FAST integration epic.",
+  "acceptance_criteria": [],
+  "linked_features": ["4002"],
+  "superseded_by": null,
+  "created": "2026-05-04",
+  "updated": "2026-07-20"
+}

@@ -1,0 +1,20 @@
+{
+  "id": "4002",
+  "type": "Feature",
+  "title": "FAST Real-Time Settlement Enhancements",
+  "state": "Active",
+  "area_path": "Payments\\Singapore\\FAST",
+  "owner": "R. Tan",
+  "tags": ["FAST", "Settlement", "Payments"],
+  "description": "Deliver peak-period cut-off extension, sanctions screening at intake, and FX v2 migration for the Singapore FAST rail. Parent epic: 4001.",
+  "acceptance_criteria": [
+    "Cut-off for same-day FAST transfer is 22:00 SGT, extended to 23:30 during peak periods (declared peak calendar).",
+    "All FAST payments are screened against the sanctions list before dispatch, not after settlement.",
+    "FX rate lookups use the v2 quote endpoint with async callback support."
+  ],
+  "linked_epic": "4001",
+  "linked_stories": ["48213", "48214", "48219"],
+  "superseded_by": null,
+  "created": "2026-05-10",
+  "updated": "2026-07-22"
+}

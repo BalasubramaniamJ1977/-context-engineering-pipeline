@@ -1,0 +1,16 @@
+intent: prioritization
+primary_roles: [pm]
+keywords: [prioritize, priority, criticality, "which items", backlog, roadmap, "most critical"]
+sources:
+  required_viewpoints: [business_process]
+  optional_viewpoints: [architecture_structure, observability_incident, regulatory_product]
+  excluded_viewpoints: []
+budget:
+  max_tokens: 6000
+  min_score: 0.0
+graph_enrichment:
+  enabled: true
+  hops: 2
+freshness:
+  max_age_days: 365
+uses_criticality_scoring: true

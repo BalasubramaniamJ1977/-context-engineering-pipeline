@@ -1,0 +1,24 @@
+{
+  "id": "PROD-FPS-HK",
+  "title": "FPS — Hong Kong (Faster Payment System)",
+  "domain": "payments",
+  "family": "Instant Retail Payments",
+  "product_code": "FPS-HK",
+  "scope": "base",
+  "variant_key": null,
+  "country": "HK",
+  "base_product_id": null,
+  "capabilities": [
+    {"sub_type": "Instant Credit Transfer", "direction": "outward"},
+    {"sub_type": "Instant Credit Transfer", "direction": "inward"}
+  ],
+  "page_type": "Product Rule Base",
+  "status": "Active",
+  "owner": "S. Idris",
+  "labels": ["product", "fps", "hong-kong", "instant-payments", "approved"],
+  "version": 1,
+  "superseded_by": null,
+  "created": "2025-02-10",
+  "updated": "2026-04-18",
+  "body_markdown": "# FPS — Hong Kong (Faster Payment System)\n\n## Purpose\nDefines the platform's rules for Hong Kong's FPS scheme, operated by the Hong Kong Interbank Clearing Limited (HKICL) under the HKMA — another sibling instant-payment rail in the same product family as FAST and IMPS, independently designed rather than a jurisdiction overlay of a shared base.\n\n## Scope\nApplies to retail instant transfers in HKD or CNY between participating Hong Kong banks and e-wallets via FPS.\n\n## Business Rules\n- Real-time, 24x7 settlement; supports both bank accounts and FPS Identifiers (mobile number, email, or QR code) as the payee address.\n- Dual-currency support (HKD and CNY) is unique to FPS among this platform's instant-payment integrations — currency must be explicit on every request.\n\n## Interfaces\n`FpsPaymentRequest` — `payerAccount`, `payeeFpsId` (mobile/email/QR) or `payeeAccount`, `amountMinorUnits`, `currency` (HKD|CNY).\n\n## Dependencies\nHKICL FPS switch, FPS Identifier directory.\n\n## Glossary\nFPS — Faster Payment System, Hong Kong's instant retail payment infrastructure operated by HKICL under HKMA oversight.\n"
+}

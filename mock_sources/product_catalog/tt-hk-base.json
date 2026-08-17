@@ -1,0 +1,23 @@
+{
+  "id": "PROD-TT-HK",
+  "title": "TT — Hong Kong (Cross-Border Telegraphic Transfer)",
+  "domain": "payments",
+  "family": "Cross-Border Wire",
+  "product_code": "TT-HK",
+  "scope": "base",
+  "variant_key": null,
+  "country": "HK",
+  "base_product_id": null,
+  "capabilities": [
+    {"sub_type": "Cross-Border Wire", "direction": "outward"}
+  ],
+  "page_type": "Product Rule Base",
+  "status": "Active",
+  "owner": "S. Idris",
+  "labels": ["product", "tt", "hong-kong", "cross-border", "swift", "approved"],
+  "version": 1,
+  "superseded_by": null,
+  "created": "2025-07-01",
+  "updated": "2026-05-09",
+  "body_markdown": "# TT — Hong Kong (Cross-Border Telegraphic Transfer)\n\n## Purpose\nDefines the platform's rules for outward cross-border wire transfers (TT) via SWIFT from a Hong Kong-domiciled account. Inward TT for Hong Kong is not yet onboarded on this platform — outward-only today.\n\n## Scope\nApplies to outward cross-border TT/wire payments in any supported currency, sent via SWIFT from Hong Kong.\n\n## Business Rules\n- Outward TT is initiated from a customer channel and requires full beneficiary bank details plus sanctions screening before release to SWIFT, same discipline as the Singapore TT product.\n- Dual-currency operational awareness (HKD and CNY) applies, consistent with the FPS — Hong Kong product's currency handling.\n\n## Interfaces\n`CrossBorderWireRequest` (HK) — `payerAccount`, `beneficiaryBic`, `beneficiaryAccountOrIban`, `amountMinorUnits`, `currency`.\n\n## Dependencies\nSWIFT messaging gateway, sanctions screening.\n\n## Open Questions\nInward TT onboarding for Hong Kong is on the roadmap but not yet scoped — do not assume symmetry with the Singapore TT product's inward support.\n"
+}

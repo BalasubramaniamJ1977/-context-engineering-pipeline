@@ -1,0 +1,32 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Pipeline-generated runtime state — reproducible via
+# scripts/full_demo_walkthrough.py, not source. data/glossary.yaml is the
+# one exception: it starts as authored seed content and grows via reviewer
+# alias write-back, so it's tracked.
+data/candidates/
+data/conflicts/
+data/review_decisions/
+data/runs/
+data/sessions/
+data/wiki_data/
+data/audit_log.jsonl
+data/watermarks.json
+data/source_registry.json
+data/ace_playbook.json
+data/embedding_cache.json
+
+# local env overrides
+.env
+
+# Deliberately not committed — a Stripe-key-shaped synthetic secret used to
+# prove the guardrail hard-block fires (see eval/evaluate.py section 3).
+# GitHub's push protection blocks any push containing a literal match for
+# this shape, fake or not. Regenerate locally with:
+#   python scripts/seed_secret_fixture.py
+mock_sources/confluence/ops-credentials-cheatsheet.json

@@ -1,0 +1,14 @@
+{
+  "id": "CONF-1003",
+  "space": "PAYMENTS",
+  "title": "FAST Payment cut-off time",
+  "page_type": "Business Rules",
+  "status": "Active",
+  "owner": "A. Novak",
+  "labels": ["fast", "cutoff"],
+  "version": 1,
+  "superseded_by": null,
+  "created": "2026-07-24",
+  "updated": "2026-07-24",
+  "body_markdown": "# FAST Payment cut-off time\n\n## Purpose\nQuick reference for the FAST same-day settlement cut-off time, for use during sanctions screening and settlement escalation triage.\n\n## Business Rules\nCut-off for same-day FAST transfer is 21:30 SGT — no peak-period extension noted. Payments received after this cut-off are treated the same as any other FAST settlement queued for next-business-day processing.\n\n## Dependencies\nPaymentDispatcher, the FAST settlement rail, sanctions screening pre-checks.\n"
+}

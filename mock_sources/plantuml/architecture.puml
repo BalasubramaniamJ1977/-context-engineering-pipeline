@@ -1,0 +1,32 @@
+@startuml payments-architecture
+title Payment Settlement — Component Architecture
+
+component "PaymentDispatcher" as PD
+component "SanctionsService" as SS
+queue "Kafka: payments.settlement" as KT
+component "Clearing Service" as CS
+component "Settlement" as SET
+component "Reports" as RPT
+actor "Regulator" as REG
+
+PD --> SS : screen(counterparty)
+PD --> KT : dispatch
+KT --> CS : consume
+CS --> REG : report
+CS --> SET : confirm
+SET --> RPT : reconcile
+
+note right of PD
+  Dispatch budget: 200ms.
+  Idempotent on UETR.
+  FAST rail requires ISO 20022 pacs.008.
+end note
+
+note right of SS
+  Screening timeout escalates
+  to manual review — never
+  fail-open, never fail-closed
+  by default.
+end note
+
+@enduml

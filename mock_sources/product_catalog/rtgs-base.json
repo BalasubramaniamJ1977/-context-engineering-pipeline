@@ -1,0 +1,18 @@
+{
+  "id": "PROD-RTGS-BASE",
+  "title": "RTGS — Base Product Rules",
+  "domain": "payments",
+  "family": "High-Value RTGS",
+  "product_code": "RTGS",
+  "scope": "base",
+  "variant_key": null,
+  "page_type": "Product Rule Base",
+  "status": "Active",
+  "owner": "R. Tan",
+  "labels": ["product", "rtgs", "base", "approved"],
+  "version": 3,
+  "superseded_by": null,
+  "created": "2025-02-01",
+  "updated": "2026-05-11",
+  "body_markdown": "# RTGS — Base Product Rules\n\n## Purpose\nDefines the rail-agnostic base rules for Real-Time Gross Settlement (RTGS) products before any country-specific regulatory overlay is applied. Country implementations (see country variant pages) extend this base and may narrow or add constraints — they never relax them.\n\n## Scope\nApplies to every market where the platform offers an RTGS product. Country-specific operating hours, minimum amounts, and routing schemes are defined in each country variant page, not here.\n\n## Business Rules\n- RTGS settles gross, in real time, transaction by transaction — no netting.\n- Once settled, an RTGS payment is final and irrevocable.\n- A base RTGS payment requires: payer account, payee account, amount, currency, and a settlement reference.\n- Country variants may impose additional mandatory fields (see each country's variant page).\n\n## Interfaces\n`RtgsPaymentRequest` — base schema: `payerAccount`, `payeeAccount`, `amountMinorUnits`, `currency`, `settlementReference`.\n\n## Dependencies\nCore Banking ledger, Settlement service.\n\n## Glossary\nRTGS — Real-Time Gross Settlement.\n"
+}

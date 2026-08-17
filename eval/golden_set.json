@@ -1,0 +1,17 @@
+[
+  {"id": "g1", "persona": "ba", "query": "Create spec for Singapore FAST enhancement", "expected_entity_keys": ["payments.fast_transfer", "payments.fast_cutoff"]},
+  {"id": "g2", "persona": "ba", "query": "What are the RTGS rules for India?", "expected_entity_keys": ["products.rtgs", "products.rtgs.in"], "notes": "product base+overlay resolution"},
+  {"id": "g3", "persona": "architect", "query": "architecture review of the PaymentDispatcher settlement flow", "expected_entity_keys": ["payments.fast_transfer"]},
+  {"id": "g4", "persona": "architect", "query": "what is the impact of changing SanctionsService", "expected_entity_keys": ["payments.sanctions_screening"]},
+  {"id": "g5", "persona": "designer", "query": "what fields does the India RTGS payment request need", "expected_entity_keys": ["products.rtgs.in", "products.rtgs"]},
+  {"id": "g6", "persona": "designer", "query": "FX quote endpoint request and response contract", "expected_entity_keys": ["payments.fx_quote"]},
+  {"id": "g7", "persona": "developer", "query": "implement payment validation for sanctions screening", "expected_entity_keys": ["payments.sanctions_screening"]},
+  {"id": "g8", "persona": "developer", "query": "add a retry count field to PaymentDispatcher", "expected_entity_keys": ["payments.settlement"]},
+  {"id": "g9", "persona": "tester", "query": "generate regression tests for FAST settlement change", "expected_entity_keys": ["payments.settlement"]},
+  {"id": "g10", "persona": "tester", "query": "test cases for sanctions screening timeout handling", "expected_entity_keys": ["payments.sanctions_screening"]},
+  {"id": "g11", "persona": "sre", "query": "runbook for sanctions screening timeout", "expected_entity_keys": ["payments.sanctions_screening"]},
+  {"id": "g12", "persona": "sre", "query": "what do I do about clearing timeout errors on settlement", "expected_entity_keys": ["payments.settlement"]},
+  {"id": "g13", "persona": "developer", "query": "FAST payment cut-off and peak period handling business rules", "expected_entity_keys": ["payments.fast_cutoff"]},
+  {"id": "g14", "persona": "ba", "query": "Cards dispute resolution SLA", "expected_entity_keys": ["cards.dispute_sla"]},
+  {"id": "g15", "persona": "ba", "query": "AML aggregate daily threshold Singapore", "expected_entity_keys": ["payments.aml_threshold_sg"]}
+]

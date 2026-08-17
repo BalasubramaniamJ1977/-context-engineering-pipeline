@@ -1,0 +1,62 @@
+# Controlled vocabulary of canonical entity keys — KNOW-EXTRACT §07.
+# Grows from real approvals: every fuzzy/embedding match a reviewer confirms
+# during Human Review is written back here as a new alias, so this file is
+# mutable pipeline state, not a static seed list.
+payments.fast_transfer:
+  label: FAST Transfer
+  aliases: ["FAST Payment", "FAST Transfer", "Singapore FAST", "SG Real-Time Payment", "FAST rail"]
+payments.fast_cutoff:
+  label: FAST Payment Cut-off Time
+  aliases: ["FAST cut-off", "FAST Payment cut-off time", "FAST Payment cut-off & peak handling",
+            "cut-off time", "processing deadline", "same-day FAST transfer cut-off"]
+payments.sanctions_screening:
+  label: Sanctions Screening
+  aliases: ["sanctions screening", "SanctionsService", "sanctions list check", "sanctions screening validation"]
+payments.settlement:
+  label: Payment Settlement
+  aliases: ["settlement", "PaymentDispatcher", "settlement architecture", "failed settlement retry"]
+payments.fx_quote:
+  label: FX Quote / Rates API
+  aliases: ["FX Rates API", "FX quote", "FX rate", "fx-rates-api"]
+payments.aml_threshold_sg:
+  label: AML Threshold — Singapore
+  aliases: ["AML threshold", "Singapore AML threshold", "aggregate daily threshold", "AML threshold — Singapore"]
+cards.dispute_sla:
+  label: Cards Dispute SLA
+  aliases: ["Cards dispute SLA", "dispute resolution SLA", "dispute case SLA", "Cards dispute SLA definition"]
+products.rtgs:
+  label: "RTGS — base product"
+  aliases: ["RTGS", "Real-Time Gross Settlement", "Real Time Gross Settlement", "RTGS base"]
+products.rtgs.in:
+  label: "RTGS — India overlay"
+  aliases: ["RTGS IN", "RTGS India", "India RTGS", "RBI RTGS", "RTGS — India Overlay"]
+products.rtgs.gb:
+  label: "RTGS — United Kingdom overlay"
+  aliases: ["RTGS GB", "RTGS UK", "CHAPS", "UK RTGS", "RTGS — United Kingdom Overlay"]
+products.fast.sg:
+  label: "FAST — Singapore (product catalog entry)"
+  aliases: ["FAST-SG", "FAST — Singapore", "FAST — Singapore (Instant Payment Rail)"]
+products.imps.in:
+  label: "IMPS — India"
+  aliases: ["IMPS", "IMPS-IN", "Immediate Payment Service", "IMPS India", "IMPS — India (Immediate Payment Service)"]
+products.fps.hk:
+  label: "FPS — Hong Kong"
+  aliases: ["FPS", "FPS-HK", "Faster Payment System", "FPS Hong Kong", "FPS — Hong Kong (Faster Payment System)"]
+products.ach.us:
+  label: "ACH — United States"
+  aliases: ["ACH-US", "ACH — United States", "US ACH", "NACHA ACH"]
+products.ach.ph:
+  label: "ACH — Philippines"
+  aliases: ["ACH-PH", "ACH — Philippines (PDDTS / InstaPay Batch)", "PDDTS", "Philippines ACH"]
+products.tt.sg:
+  label: "TT — Singapore"
+  aliases: ["TT-SG", "TT — Singapore (Cross-Border Telegraphic Transfer)", "Singapore TT", "Singapore cross-border wire"]
+products.tt.hk:
+  label: "TT — Hong Kong"
+  aliases: ["TT-HK", "TT — Hong Kong (Cross-Border Telegraphic Transfer)", "Hong Kong TT", "Hong Kong cross-border wire"]
+products.vas.sg:
+  label: "VAS — Singapore"
+  aliases: ["VAS-SG", "VAS — Singapore (Value Added Services)", "Singapore VAS", "Value Added Services"]
+products.bt:
+  label: "BT — Global"
+  aliases: ["BT", "BT — Global (Bank Transfer)", "Bank Transfer", "global bank transfer"]

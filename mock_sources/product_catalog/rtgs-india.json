@@ -1,0 +1,24 @@
+{
+  "id": "PROD-RTGS-IN",
+  "title": "RTGS — India Overlay (RBI)",
+  "domain": "payments",
+  "family": "High-Value RTGS",
+  "product_code": "RTGS",
+  "scope": "variant",
+  "variant_key": "IN",
+  "base_product_id": "PROD-RTGS-BASE",
+  "capabilities": [
+    {"sub_type": "Customer Transfer", "direction": "outward"},
+    {"sub_type": "Customer Transfer", "direction": "inward"},
+    {"sub_type": "Bank-to-Bank Transfer", "direction": "outward"}
+  ],
+  "page_type": "Product Rule Country Overlay",
+  "status": "Active",
+  "owner": "R. Tan",
+  "labels": ["product", "rtgs", "india", "regulatory", "approved"],
+  "version": 4,
+  "superseded_by": null,
+  "created": "2025-03-10",
+  "updated": "2026-07-05",
+  "body_markdown": "# RTGS — India Overlay (RBI)\n\n## Purpose\nIndia-specific rules that extend the RTGS base product to comply with RBI (Reserve Bank of India) RTGS operating guidelines. This overlay applies on top of the RTGS base rules — it does not restate them.\n\n## Scope\nApplies to RTGS payments where the payer or payee account is domiciled in India and routed via India's RTGS system.\n\n## Business Rules (overrides / additions to base)\n- Minimum transaction amount is INR 2,00,000 — RTGS in India is not available below this threshold (below it, use NEFT/IMPS instead).\n- Operating window is 07:00 to 18:00 IST on RTGS working days (RBI-declared calendar); no settlement outside this window.\n- Routing requires a valid IFSC (Indian Financial System Code) for both payer and payee bank branch, in addition to the base account fields.\n- Regulator of record: Reserve Bank of India (RBI); reporting follows RBI RTGS guidelines, distinct from the base product's generic regulator field.\n\n## Interfaces\n`RtgsPaymentRequest` (India) — base schema plus `payerIfsc`, `payeeIfsc`; `amountMinorUnits` must be >= 20000000 (INR 2,00,000 in paise).\n\n## Dependencies\nRTGS base product rules, IFSC directory service, RBI RTGS working-day calendar.\n\n## Glossary\nIFSC — Indian Financial System Code, an 11-character code identifying a bank branch for RTGS/NEFT routing.\n"
+}

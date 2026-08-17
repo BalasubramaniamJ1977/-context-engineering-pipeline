@@ -1,0 +1,25 @@
+{
+  "id": "PROD-IMPS-IN",
+  "title": "IMPS — India (Immediate Payment Service)",
+  "domain": "payments",
+  "family": "Instant Retail Payments",
+  "product_code": "IMPS-IN",
+  "scope": "base",
+  "variant_key": null,
+  "country": "IN",
+  "base_product_id": null,
+  "capabilities": [
+    {"sub_type": "P2P Mobile Transfer", "direction": "outward"},
+    {"sub_type": "P2P Mobile Transfer", "direction": "inward"},
+    {"sub_type": "Merchant Payment", "direction": "outward"}
+  ],
+  "page_type": "Product Rule Base",
+  "status": "Active",
+  "owner": "R. Tan",
+  "labels": ["product", "imps", "india", "instant-payments", "approved"],
+  "version": 1,
+  "superseded_by": null,
+  "created": "2025-01-20",
+  "updated": "2026-05-15",
+  "body_markdown": "# IMPS — India (Immediate Payment Service)\n\n## Purpose\nDefines the platform's rules for India's IMPS scheme, operated by NPCI (National Payments Corporation of India) — a sibling instant-payment rail to Singapore's FAST and Hong Kong's FPS, in the same product family, but an independently designed national scheme rather than a jurisdiction overlay on a shared base.\n\n## Scope\nApplies to retail instant transfers between Indian bank accounts, addressed via account+IFSC or MMID+mobile number.\n\n## Business Rules\n- Available 24x7x365, including bank holidays — no cut-off window, unlike RTGS.\n- Per-transaction limit is INR 5,00,000 for retail customers (bank-configurable up to the NPCI ceiling).\n- Routing requires either (account number + IFSC) or (MMID + mobile number); IMPS does not use UPI VPAs directly.\n\n## Interfaces\n`ImpsPaymentRequest` — `payerAccount`, `payeeAccount` or `payeeMmid`+`payeeMobile`, `amountMinorUnits`, `payerIfsc`.\n\n## Dependencies\nNPCI IMPS switch, IFSC directory service.\n\n## Glossary\nIMPS — Immediate Payment Service. MMID — Mobile Money Identifier, a 7-digit code linking a mobile number to a bank account for IMPS routing.\n"
+}

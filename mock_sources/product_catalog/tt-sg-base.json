@@ -1,0 +1,24 @@
+{
+  "id": "PROD-TT-SG",
+  "title": "TT — Singapore (Cross-Border Telegraphic Transfer)",
+  "domain": "payments",
+  "family": "Cross-Border Wire",
+  "product_code": "TT-SG",
+  "scope": "base",
+  "variant_key": null,
+  "country": "SG",
+  "base_product_id": null,
+  "capabilities": [
+    {"sub_type": "Cross-Border Wire", "direction": "outward"},
+    {"sub_type": "Cross-Border Wire", "direction": "inward"}
+  ],
+  "page_type": "Product Rule Base",
+  "status": "Active",
+  "owner": "R. Tan",
+  "labels": ["product", "tt", "singapore", "cross-border", "swift", "approved"],
+  "version": 1,
+  "superseded_by": null,
+  "created": "2025-03-01",
+  "updated": "2026-01-30",
+  "body_markdown": "# TT — Singapore (Cross-Border Telegraphic Transfer)\n\n## Purpose\nDefines the platform's rules for outward and inward cross-border wire transfers (Telegraphic Transfer, TT) routed via SWIFT from a Singapore-domiciled account.\n\n## Scope\nApplies to cross-border TT/wire payments in any supported currency, sent or received via SWIFT MT/MX messaging.\n\n## Business Rules\n- Outward TT is initiated from a customer channel (mobile/branch/API) and requires full beneficiary bank details (SWIFT BIC, IBAN or account number) plus sanctions screening before release to SWIFT.\n- Inward TT arrives via SWIFT from a correspondent or the beneficiary's bank and is credited after sanctions/AML screening on the remitter — inward transactions are regulator/correspondent-bank-initiated, not customer-initiated, and follow a different screening trigger than outward.\n- Same-day value is not guaranteed for cross-border TT; cut-off depends on the currency's correspondent banking cut-off, not a single platform-wide time.\n\n## Interfaces\n`CrossBorderWireRequest` — `payerAccount`, `beneficiaryBic`, `beneficiaryAccountOrIban`, `amountMinorUnits`, `currency`, `purposeCode`.\n\n## Dependencies\nSWIFT messaging gateway, correspondent banking network, sanctions screening.\n\n## Glossary\nTT — Telegraphic Transfer, a cross-border wire payment. SWIFT — the international interbank messaging network used to route TT instructions.\n"
+}

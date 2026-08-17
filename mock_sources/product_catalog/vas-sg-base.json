@@ -1,0 +1,24 @@
+{
+  "id": "PROD-VAS-SG",
+  "title": "VAS — Singapore (Value Added Services)",
+  "domain": "payments",
+  "family": "Value Added Services",
+  "product_code": "VAS-SG",
+  "scope": "base",
+  "variant_key": null,
+  "country": "SG",
+  "base_product_id": null,
+  "capabilities": [
+    {"sub_type": "Bill Payment", "direction": "outward"},
+    {"sub_type": "Standing Instruction", "direction": "outward"}
+  ],
+  "page_type": "Product Rule Base",
+  "status": "Active",
+  "owner": "K. Mensah",
+  "labels": ["product", "vas", "singapore", "value-added-services", "approved"],
+  "version": 1,
+  "superseded_by": null,
+  "created": "2025-08-10",
+  "updated": "2026-06-01",
+  "body_markdown": "# VAS — Singapore (Value Added Services)\n\n## Purpose\nDefines the platform's rules for value-added payment services layered on top of the core rails — bill payment and standing instructions — for Singapore customers.\n\n## Scope\nApplies to customer-initiated recurring or one-off service payments that route through one of the core rails (FAST or ACH-equivalent) underneath, rather than being a settlement rail in their own right.\n\n## Business Rules\n- VAS is outward-only by definition — a bill payment or standing instruction is always customer/channel-initiated; there is no 'inward VAS' concept, unlike a settlement rail that can receive external-bank-initiated inward transactions.\n- A standing instruction executes on its scheduled date via the underlying rail (typically FAST); if the underlying rail fails, the VAS layer retries per the underlying rail's own retry policy, it does not define a separate one.\n\n## Interfaces\n`BillPaymentRequest` — `payerAccount`, `billerId`, `amountMinorUnits`, `dueDate`. `StandingInstructionRequest` — `payerAccount`, `payeeAccount`, `amountMinorUnits`, `frequency`, `nextRunDate`.\n\n## Dependencies\nFAST — Singapore (Instant Payment Rail), biller directory service.\n"
+}

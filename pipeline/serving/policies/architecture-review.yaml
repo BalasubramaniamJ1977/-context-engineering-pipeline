@@ -1,0 +1,41 @@
+intent: architecture-review
+primary_roles:
+- architect
+keywords:
+- architecture
+- blast radius
+- impact of
+- dependency
+- component
+- design review
+sources:
+  required_viewpoints:
+  - architecture_structure
+  optional_viewpoints:
+  - technical_implementation
+  - data_model
+  - api_integration
+  excluded_viewpoints: []
+budget:
+  max_tokens: 8000
+  min_score: 0.0
+graph_enrichment:
+  enabled: true
+  hops: 3
+freshness:
+  max_age_days: 365
+sections:
+- name: Chapter 1 — Conceptual Change
+  viewpoints:
+  - architecture_structure
+- name: Chapter 2 — Business Flows
+  viewpoints:
+  - business_process
+  - business_domain
+  - regulatory_product
+- name: Chapter 3 — Detailed Technical Flows
+  viewpoints:
+  - technical_implementation
+  - api_integration
+  - data_model
+  - interface_design

@@ -1,0 +1,25 @@
+{
+  "id": "PROD-BT-GLOBAL",
+  "title": "BT — Global (Bank Transfer)",
+  "domain": "payments",
+  "family": "Domestic Bank Transfer",
+  "product_code": "BT",
+  "scope": "base",
+  "variant_key": null,
+  "country": null,
+  "base_product_id": null,
+  "capabilities": [
+    {"sub_type": "Customer Transfer", "direction": "outward"},
+    {"sub_type": "Customer Transfer", "direction": "inward"},
+    {"sub_type": "Bank-to-Bank Transfer", "direction": "outward"}
+  ],
+  "page_type": "Product Rule Base",
+  "status": "Active",
+  "owner": "M. Reyes",
+  "labels": ["product", "bt", "global", "bank-transfer", "approved"],
+  "version": 1,
+  "superseded_by": null,
+  "created": "2025-07-01",
+  "updated": "2026-05-15",
+  "body_markdown": "# BT — Global (Bank Transfer)\n\n## Purpose\nDefines the platform's baseline rules for standard domestic bank-to-bank transfers. Unlike RTGS, FAST, or ACH, BT is not tied to a single country's clearing scheme — every market runs the same rule set, so there is no country overlay for this product.\n\n## Scope\nApplies uniformly across every market the platform operates in. A market only ever needs a local *clearing connector* (outside this product's rule scope), never a local *rule* overlay.\n\n## Business Rules\n- BT has no jurisdiction-specific overlay by design — any market-specific clearing behavior belongs to the connector layer, not to this product's business rules.\n- Both inward (receiving-bank-initiated credit) and outward (customer/channel-initiated debit) transaction directions are supported identically in every market.\n- Value dating follows the standard T+1 domestic settlement convention unless a market's connector reports a different local cut-off, which is an operational detail, not a rule exception.\n\n## Interfaces\n`BankTransferRequest` — `payerAccount`, `payeeAccount`, `payeeBankCode`, `amountMinorUnits`, `currency`, `valueDate`. `BankTransferInboundNotification` — `payeeAccount`, `payerBankCode`, `amountMinorUnits`, `currency`, `settledAt`.\n\n## Dependencies\nAccount Directory Service, market clearing connector (per-market, outside this product's scope).\n"
+}

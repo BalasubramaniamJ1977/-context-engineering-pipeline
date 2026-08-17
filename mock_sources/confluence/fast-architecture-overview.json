@@ -1,0 +1,14 @@
+{
+  "id": "CONF-1001",
+  "space": "PAYMENTS",
+  "title": "FAST Payment Settlement — Architecture Overview",
+  "page_type": "Architecture",
+  "status": "Active",
+  "owner": "K. Mensah",
+  "labels": ["architecture", "fast", "settlement", "approved"],
+  "version": 2,
+  "superseded_by": null,
+  "created": "2025-11-02",
+  "updated": "2026-06-14",
+  "body_markdown": "# FAST Payment Settlement — Architecture Overview\n\n## Purpose\nDescribes how a Singapore FAST real-time payment moves from intake through sanctions screening, dispatch, clearing, and settlement, and which services and topics are involved end to end.\n\n## Scope\nCovers PaymentDispatcher, the sanctions screening step, the clearing rail integration, and settlement acknowledgement handling. Does not cover card rails or SEPA.\n\n## Interfaces\n- `PaymentDispatcher.dispatch(PaymentRequest)` — accepts a validated, sanctions-cleared payment and routes it to the correct clearing rail.\n- `PaymentDispatcher.onSettlementAck(Ack)` — callback invoked when the clearing rail confirms settlement.\n- Publishes to the `payments.settlement` Kafka topic on dispatch; the Clearing Service consumes from it.\n\n## Sequence\n```plantuml\nPaymentDispatcher -> KafkaTopic : dispatch\nKafkaTopic -> ClearingService : consume\nClearingService -> Regulator : report\nClearingService -> Settlement : confirm\nSettlement -> Reports : reconcile\n```\n\n| Component | Responsibility |\n|---|---|\n| PaymentDispatcher | Routes validated payments to the correct clearing rail |\n| SanctionsService | Screens counterparties before dispatch |\n| Clearing Service | Interfaces with the FAST network and the Regulator |\n| Settlement | Confirms and reconciles settled amounts |\n\n## Errors\nA sanctions screening timeout escalates to manual review rather than failing open or closed. A clearing rail rejection triggers the retry policy defined in the Failed Settlement Retry Runbook.\n\n## Dependencies\nSanctionsService, the `payments.settlement` Kafka topic, the Clearing Service, and the FX Rates API for currency conversion where applicable.\n\n## Glossary\nFAST — Fast And Secure Transfers, Singapore's real-time payment rail. UETR — Unique End-to-end Transaction Reference, used to correlate a payment across all hops.\n"
+}

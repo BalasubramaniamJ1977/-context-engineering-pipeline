@@ -1,0 +1,15 @@
+intent: interface-design
+primary_roles: [designer]
+keywords: [fields, "request shape", "response shape", contract, schema, "what fields", ui, interaction]
+sources:
+  required_viewpoints: [api_integration, interface_design]
+  optional_viewpoints: [regulatory_product, data_model]
+  excluded_viewpoints: [operational_procedure]
+budget:
+  max_tokens: 5000
+  min_score: 0.0
+graph_enrichment:
+  enabled: false
+  hops: 1
+freshness:
+  max_age_days: 180

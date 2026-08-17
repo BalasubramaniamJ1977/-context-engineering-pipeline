@@ -1,0 +1,20 @@
+{
+  "id": "48219",
+  "type": "Story",
+  "title": "Add sanctions screening validation to payment intake",
+  "state": "Active",
+  "area_path": "Payments\\Singapore\\FAST",
+  "owner": "K. Mensah",
+  "tags": ["Sanctions", "AML", "Validation", "Payments"],
+  "description": "As a compliance officer, I need every FAST payment screened against the sanctions list at intake time (before dispatch to the clearing rail), not after settlement, so that a sanctioned counterparty payment can never reach settlement.",
+  "acceptance_criteria": [
+    "PaymentDispatcher must call SanctionsService.screen() before dispatch(PaymentRequest) is invoked.",
+    "A screening hit must reject the payment with a reason code, not silently drop it.",
+    "Screening must complete within the 200ms dispatch budget; a timeout escalates to manual review rather than failing open or failing closed by default.",
+    "All screening decisions (pass, hit, timeout) must be logged with the UETR for audit."
+  ],
+  "linked_feature": "4002",
+  "superseded_by": null,
+  "created": "2026-06-02",
+  "updated": "2026-07-25"
+}

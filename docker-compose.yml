@@ -1,0 +1,52 @@
+networks:
+  ctxeng-net:
+    name: ctxeng-net
+    driver: bridge
+
+volumes:
+  ctxeng-neo4j-data:
+    name: ctxeng-neo4j-data
+  ctxeng-es-data:
+    name: ctxeng-es-data
+
+services:
+  neo4j:
+    image: neo4j:5.24-community
+    container_name: ctxeng-neo4j
+    restart: unless-stopped
+    environment:
+      - NEO4J_AUTH=neo4j/ctxeng-local-only
+      - NEO4J_PLUGINS=["apoc"]
+      - NEO4J_dbms_security_procedures_unrestricted=apoc.*
+    ports:
+      - "7475:7474"   # HTTP browser/API — offset from the pre-existing native instance on 7474
+      - "7688:7687"   # Bolt — offset from the pre-existing native instance on 7687
+    volumes:
+      - ctxeng-neo4j-data:/data
+    networks:
+      - ctxeng-net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:7474 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.11.3
+    container_name: ctxeng-elasticsearch
+    restart: unless-stopped
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m
+    ports:
+      - "9200:9200"
+    volumes:
+      - ctxeng-es-data:/usr/share/elasticsearch/data
+    networks:
+      - ctxeng-net
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s http://localhost:9200/_cluster/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
